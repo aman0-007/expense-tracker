@@ -1,119 +1,76 @@
 # Expense Tracker
 
-A modern, privacy-first personal finance and budget management application designed for Web and Android. Features automatic financial SMS transaction detection, intelligent category categorization, monthly budget analytics, and high-performance offline persistence.
+A private expense tracker for Android 11 and newer, which also runs in any modern browser. On Android it records payments by reading bank SMS and payment app notifications. Nothing leaves the device: the Android app does not even have permission to use the internet.
 
----
+## Features
 
-## Highlights & Features
+- **Automatic tracking (Android).** Bank SMS and alerts from apps such as Google Pay, PhonePe and Paytm become transactions. A payment announced by both the app and the bank is stored once.
+- **Many banks.** Public, private, small finance, payments, foreign, regional and co-operative banks and card issuers are recognised by sender and by name. A bank that is not in the list is still recorded, under the name found in its message.
+- **Only completed payments.** OTPs, reminders, mandates, money requests, failed payments and offers are ignored.
+- **Budget and analytics.** Monthly budget, spending by day, category, weekday and account, and a month-end forecast.
+- **Backup.** Export to and import from a JSON file.
+- **Light and dark themes.**
 
-- **Automatic Financial SMS Detection (Android & Web)**
-  - Real-time background and inbox synchronization for Indian banking and financial SMS messages.
-  - Supports major banks (SBI, HDFC, ICICI, Axis Bank, Kotak Mahindra, PNB, Bank of Baroda, etc.) and UPI services (Google Pay, PhonePe, Paytm).
-  - Dedicated **Investments** recognition for platforms like Angel One, Zerodha, Groww, Upstox, and mutual fund AMC SIP debits and stock dividends.
-  - Intelligent filtering ignores OTPs, promotional alerts, login codes, reminders, and pending mandates—capturing only confirmed, executed debits and credits.
+## Privacy
 
-- **Strict Zero-Data-Leakage Privacy Architecture**
-  - **No Raw SMS Storage**: Raw SMS message text is processed in-memory on your device and immediately discarded.
-  - Only extracted financial metadata (amount, merchant, date, account, and category) is stored.
-  - Complete offline autonomy: no financial or personal data is uploaded to remote servers.
+- The text of an SMS or notification is read on the device and is not kept in your transactions. Only the amount, merchant, date, account, category and reference number are stored.
+- Payment notifications that arrive while the app is closed wait in the app's private storage until it is next opened, and are then deleted.
+- The app is excluded from cloud backup. A direct transfer to a new phone is allowed.
 
-- **Smart Budget & Spending Analytics**
-  - Monthly budget tracking with progress indicators and dynamic remaining balance calculations.
-  - Interactive visual category breakdowns and historical spending charts.
-  - Quick-filter views by month, category, and payment account (Cash, Bank Account, Credit Card, UPI, Demat).
+## Android permissions
 
-- **Performance-Optimized for Large Inboxes**
-  - Native Android database-level indexed querying (`date > ?`) limits initial syncing to recent active transactions, eliminating freezes.
-  - Time-sliced asynchronous batch processing preserves smooth 60–120 FPS animations even when scanning thousands of messages.
-  - Single-pass atomic database batch writes via IndexedDB for immediate page loads.
+SMS access and notification access are both optional and can be switched off in Settings.
 
-- **Refined Design & Micro-Interactions**
-  - Built with a warm, high-contrast palette: Terracotta (`#E07A5F`) interactive accents, Sage Green (`#3E8E68`) income indicators, and clean typography.
-  - Complete Dark and Light theme support with seamless transition animations.
-  - Native bottom-sheet transaction modal with tactile press feedback and keyboard-safe inputs.
+When the app is installed from an APK file, newer Android versions may block these permissions. Open the phone's Settings › Apps › Expense Tracker, tap ⋮ and choose **Allow restricted settings**, then turn the switch on again.
 
----
+## Development
 
-## Project Structure
+Requires Node.js 22 or newer.
 
-```
-├── index.html                  # Single-page application entry point & semantic markup
-├── manifest.json               # Progressive Web App (PWA) manifest
-├── metadata.json               # Application metadata and runtime permissions
-├── css/
-│   ├── base.css                # Typography, global CSS variables & color tokens
-│   ├── components.css          # Cards, buttons, inputs, pills, toasts & modal sheets
-│   ├── navigation.css          # Bottom navigation bar & tab controllers
-│   ├── pages.css               # Overview, Analytics, Transactions & Settings views
-│   └── responsive.css          # Mobile-first and desktop media queries
-├── js/
-│   ├── app.js                  # Application state coordination & event lifecycle
-│   ├── db.js                   # IndexedDB storage layer with batched write support
-│   ├── transactions.js         # Transaction CRUD, sorting, and balance calculations
-│   ├── categories.js           # Default & custom category definitions and budgets
-│   ├── sms.js                  # SMS parsing engine, regex filters & native bridge
-│   ├── ui.js                   # DOM rendering, modal controllers & navigation transitions
-│   ├── charts.js               # Visual spending charts & category analytics
-│   ├── utils.js                # Currency formatting (INR), date helpers & sanitizers
-│   └── dummy-data.js           # Sample initial data for first-time preview exploration
-├── assets/
-│   ├── icon.svg                # Master clean vector app icon (Terracotta & Sage)
-│   ├── icon-512.png            # High-resolution app icon (512x512)
-│   ├── icon-192.png            # PWA standard icon (192x192)
-│   └── apple-touch-icon.png    # iOS web clip icon (180x180)
-├── scripts/
-│   └── generate-icons.js       # Sharp-based icon generation script for Web & Android
-└── android/                    # Native Android wrapper project with SMS bridge
-    └── app/src/main/
-        ├── AndroidManifest.xml # SMS permissions and intent filters
-        ├── java/.../MainActivity.java # Native WebView bridge & SMS query service
-        └── assets/public/      # Bundled web assets for offline native execution
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm test         # message parsing, duplicate detection, dates, analytics
+npm run build    # static files in dist/
+npm run icons    # regenerate the app icons from assets/icon.svg
 ```
 
----
+To build the Android app you need JDK 17 and the Android SDK:
 
-## Getting Started
+```bash
+cd android
+./gradlew assembleDebug
+```
 
-### Prerequisites
-- Node.js (version 18 or newer)
-- npm or bun
+The build packs the web app into the APK by itself. GitHub Actions also builds an APK for every push to `main`.
 
-### Local Web Development
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Start the local development server:
-   ```bash
-   npm run dev
-   ```
-3. Open your browser at `http://localhost:3000`.
+## Structure
 
-### Production Build & Android Sync
-- Build production web assets into the `dist/` directory:
-  ```bash
-  npm run build
-  ```
-- Sync the latest web assets into the Android native project:
-  ```bash
-  npm run sync:android
-  ```
-- Regenerate icons across all Android mipmap resolutions and Web assets:
-  ```bash
-  node scripts/generate-icons.js
-  ```
+The web app uses plain scripts, loaded in the order given in `index.html`, because the Android app opens it straight from a file.
 
----
+```
+index.html
+css/                 base, components, navigation, pages, responsive
+js/
+  core/              formatting, dates, state, IndexedDB, bridge to Android
+  data/              banks and payment apps, categories, sample data
+  services/          message parser, categoriser, duplicate detection,
+                     tracking, transactions, settings, backup, analytics
+  ui/                pages, forms, charts and shared components
+  app.js             start-up
+tests/               run against the same scripts the app loads
+android/app/src/main/java/com/expensetracker/app/
+  MainActivity         hosts the page
+  WebBridge            everything the page can ask of Android
+  SmsInboxReader, SmsReceiver
+  NotificationListener, PendingNotifications
+  TrackingConfig, MessageFilter
+```
 
-## Technology Stack
+### Adding a bank
 
-- **Frontend**: Vanilla JavaScript (ES6+ Modules), HTML5, CSS3 Variables
-- **Local Storage**: IndexedDB with Promise-based wrapper and transactional batching
-- **Mobile Engine**: Android WebView Bridge with `RECEIVE_SMS` and `READ_SMS` runtime handlers
-- **Icon Rendering**: Vector SVG with Sharp PNG rasterization for all Android mipmap buckets
-
----
+Add a row to `js/data/banks.js` with its name, the sender codes used in its SMS (the `HDFCBK` in `VM-HDFCBK`) and other names it goes by. Payment apps are in the same file, listed by package name. If a message is not understood, add it to `tests/message-parser.test.js` first.
 
 ## License
 
-This project is private and licensed under the MIT License.
+MIT. Chart.js (MIT) and the Inter font (SIL Open Font License) are included.
