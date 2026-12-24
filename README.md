@@ -69,8 +69,8 @@ android/app/src/main/java/com/expensetracker/app/
 
 ### Adding a bank
 
-Add a row to `js/data/banks.js` with its name, the sender codes used in its SMS (the `HDFCBK` in `VM-HDFCBK`) and other names it goes by. Payment apps are in the same file, listed by package name. If a message is not understood, add it to `tests/message-parser.test.js` first.
+Add a row to `js/data/banks.js` with its name, the sender codes used in its SMS (the `HDFCBK` in `VM-HDFCBK`) and other names it goes by. Put its logo in `assets/banks/` and name the file at the end of the row; without one the app shows its initials. Payment apps are in the same file, listed by package name. If a message is not understood, add it to `tests/message-parser.test.js` first.
 
 ## License
 
-MIT. Chart.js (MIT) and the Inter font (SIL Open Font License) are included.
+MIT. Chart.js (MIT) and the Inter font (SIL Open Font License) are included. Bank logos are trademarks of their owners; see `assets/banks/README.md` for sources.

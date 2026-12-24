@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadApp } from "./load-app.js";
@@ -129,7 +130,10 @@ test("message text is never stored", () => {
 test("every bank is found by each of its own sender codes and names", () => {
     for (const bank of app.BANKS) {
         for (const sender of bank.senders) assert.equal(app.findBankBySender(`VM-${sender}-S`)?.name, bank.name, sender);
-        assert.match(app.getBankIcon(`${bank.name} X1234`), /^<svg/);
+        const icon = app.getBankIcon(`${bank.name} X1234`);
+        const file = icon.match(/src="([^"]+)"/)?.[1];
+        if (bank.logo) assert.ok(file?.includes(bank.logo) && fs.existsSync(new URL(`../${file}`, import.meta.url)), bank.name);
+        else assert.ok(icon.includes(bank.color), bank.name);
         for (const { alias } of bank.pattern) {
             const result = sms("XX-UNKNWN", `Rs 10 debited from a/c XX1234 on 15-12-26. -${alias}`);
             assert.equal(result?.account, `${bank.name} X1234`, alias);
