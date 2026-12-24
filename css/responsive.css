@@ -1,76 +1,47 @@
-@media (min-width: 601px) {
-    body {
-        background-color: #E2E6E1;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        padding: 16px 0;
-    }
-
-    [data-theme="dark"] body,
-    body[data-theme="dark"] {
-        background-color: #0A0C10;
-    }
-    
-    #app {
-        height: 92vh;
-        max-height: 900px;
-        min-height: 620px;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-soft);
-        margin: auto;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        position: relative;
-    }
-
-    #page-container {
-        flex: 1;
-        overflow-y: auto;
-        overflow-x: hidden;
-    }
-    
-    .bottom-nav {
-        position: relative;
-        bottom: auto;
-        left: auto;
-        transform: none;
-        width: 100%;
-        max-width: 100%;
-        border-radius: 0;
-        border-top: 1px solid var(--border-soft);
-        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
-        background-color: var(--surface);
-        padding: 8px 16px;
-        margin: 0;
-        z-index: 50;
-    }
-    
-    .page {
-        padding-bottom: 28px;
-    }
-    
-    .floating-add {
-        position: absolute;
-        bottom: 76px;
-        right: 24px;
-    }
-    
-    .modal-overlay {
-        position: absolute;
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-    }
+/* Hover effects only where there is a real pointer; on touch they stick after a tap. */
+@media (hover: hover) {
+    .transaction-item:hover, .chip:hover, .filter-chip:hover, .quick-action:hover { border-color: var(--accent); }
+    .settings-item:hover { background-color: var(--bg-dominant); }
+    .nav-item:not(.active):hover { color: var(--text-main); }
 }
 
-@media (max-width: 360px) {
-    .analysis-metrics-grid {
-        grid-template-columns: 1fr;
+/* Larger screens: the app sits in a phone-sized frame. */
+@media (min-width: 601px) and (min-height: 600px) {
+    body {
+        display: flex;
+        min-height: 100vh;
+        background-color: #E2E6E1;
     }
-    .chart-stat-strip {
-        grid-template-columns: 1fr;
-        gap: 12px;
+
+    [data-theme="dark"] body { background-color: #0A0C10; }
+
+    #app {
+        display: flex;
+        flex-direction: column;
+        width: 600px;
+        height: 92vh;
+        min-height: 0;
+        max-height: 900px;
+        margin: auto;
+        overflow: hidden;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-lg);
     }
+
+    #page-container { flex: 1; min-height: 0; overflow-y: auto; }
+    .page { padding-bottom: 28px; }
+
+    .bottom-nav {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: none;
+        border-width: 1px 0 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .floating-add { position: absolute; right: 24px; bottom: 84px; }
+    #transactions-page { padding-bottom: 90px; }
+    .modal-overlay, .toast { position: absolute; }
 }

@@ -1,102 +1,57 @@
-/* FLOATING BOTTOM NAV */
 .bottom-nav {
     position: fixed;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 40px);
     max-width: 400px;
-    background-color: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     display: flex;
     justify-content: space-around;
     align-items: center;
     padding: 6px 10px;
-    box-shadow: 0 16px 40px rgba(44, 54, 63, 0.12);
-    border-radius: 100px;
-    z-index: 80;
+    background-color: var(--surface);
     border: 1px solid var(--border-soft);
-    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-[data-theme="dark"] .bottom-nav {
-    background-color: rgba(26, 30, 38, 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    border-radius: 100px;
+    box-shadow: var(--shadow-raised);
+    z-index: 80;
 }
 
 .nav-item {
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    aspect-ratio: 1;
     border-radius: 50%;
-    padding: 0;
-    border: 1px solid transparent;
-    background: transparent;
     color: var(--text-muted);
-    cursor: pointer;
-    position: relative;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.nav-item:hover {
-    color: var(--text-main);
-    background-color: rgba(0, 0, 0, 0.04);
-}
-
-.nav-item:active {
-    transform: scale(0.92);
-}
-
-.nav-item .nav-icon {
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s ease;
-}
-
-.nav-item .nav-icon svg {
-    width: 22px;
-    height: 22px;
-}
+.nav-item .icon { width: 22px; height: 22px; }
 
 .nav-item.active {
-    background-color: rgba(224, 122, 95, 0.14);
-    color: var(--accent);
-    border-color: rgba(224, 122, 95, 0.25);
-    box-shadow: 0 2px 10px rgba(224, 122, 95, 0.15);
+    background-color: var(--accent-soft);
+    color: var(--accent-strong);
 }
 
-.nav-item.active .nav-icon {
-    transform: scale(1.05);
-}
-
-[data-theme="dark"] .nav-item {
-    color: #9CA3AF;
-}
-
-[data-theme="dark"] .nav-item:hover {
-    color: #F3F4F6;
-    background-color: rgba(255, 255, 255, 0.06);
-}
-
-[data-theme="dark"] .nav-item.active {
-    background: linear-gradient(135deg, rgba(224, 122, 95, 0.28), rgba(224, 122, 95, 0.16));
-    color: #FF8E72;
-    border-color: rgba(224, 122, 95, 0.45);
-    box-shadow: 0 0 16px rgba(224, 122, 95, 0.25);
-}
-
-.nav-item span:not(.nav-icon) {
+/* Overview has its own add buttons, so the floating one only appears on the list. */
+.floating-add {
     display: none;
+    position: fixed;
+    right: max(20px, calc(50% - 280px));
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-raised);
+    z-index: 70;
 }
+
+.floating-add .icon { width: 28px; height: 28px; }
+
+body[data-page="transactions"] .floating-add { display: flex; }
+#transactions-page { padding-bottom: 170px; }

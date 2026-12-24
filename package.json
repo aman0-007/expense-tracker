@@ -1,14 +1,17 @@
 {
   "name": "expense-tracker",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "lint": "node -c js/*.js",
-    "sync:android": "mkdir -p android/app/src/main/assets/public && cp -r index.html css js assets manifest.json favicon.ico favicon.png android/app/src/main/assets/public/",
-    "build": "mkdir -p dist && cp -r index.html css js assets manifest.json favicon.ico favicon.png dist/"
+    "test": "TZ=Asia/Kolkata node --test \"tests/*.test.js\"",
+    "build": "rm -rf dist && mkdir dist && cp -r index.html css js assets manifest.json dist/",
+    "icons": "node scripts/generate-icons.js"
   },
   "dependencies": {
     "express": "^4.21.2"
