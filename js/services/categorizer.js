@@ -10,15 +10,20 @@ function wordPattern(terms) {
     return new RegExp(`(?<![a-z])(?:${body})(?![a-z])`, "i");
 }
 
-const INVESTMENT_PATTERN = wordPattern([
-    "sip", "mutual fund*", "index fund*", "etf", "stocks", "equity", "demat", "smallcase", "kuvera", "dividend",
-    "angel one", "angelone", "zerodha", "groww", "upstox", "paytm money", "5paisa", "sharekhan", "nippon india", "mirae asset",
-    "parag parikh", "ppfas", "navi nifty", "nps", "ppf", "coin by zerodha", "indian clearing corp*", "nse clearing", "bse"
+const INVESTMENT_TERMS = wordPattern([
+    "sip", "mutual fund*", "mf", "mutual", "index fund*", "etf", "stocks", "equity", "demat", "dividend", "bse star*", "bsestar*",
+    "indian clearing corp*", "iccl", "nse clearing", "bse", "nippon india", "mirae asset", "parag parikh", "ppfas",
+    "nps", "ppf", "sukanya samriddhi", "sovereign gold", "digital gold", "gold bond*", "safegold", "mmtc pamp",
+    "fixed deposit*", "term deposit*", "recurring deposit*"
 ]);
+
+function isInvestment(text) {
+    return Boolean(findInvestmentPlatform(text)) || INVESTMENT_TERMS.test(text);
+}
 
 const CATEGORY_RULES = {
     expense: [
-        ["Investments", INVESTMENT_PATTERN],
+        ["Investments", { test: isInvestment }],
         ["Food", wordPattern(["swiggy", "zomato", "eatclub", "eats", "food*", "restaurant*", "cafe", "coffee", "starbucks", "mcdonald*", "burger*", "pizza*", "domino*", "kfc", "tea", "chai", "chaayos", "dhaba", "baker*", "sweets", "bistro", "biryani", "canteen", "geeta chaurasiya"])],
         ["Groceries", wordPattern(["blinkit", "zepto", "instamart", "bigbasket", "big basket", "dmart", "d mart", "grofers", "jiomart", "grocer*", "supermarket", "supermart", "kirana", "reliance fresh", "reliance smart", "more retail", "spencers", "vegetables", "milk", "dairy"])],
         ["Travel", wordPattern(["makemytrip", "goibibo", "cleartrip", "ixigo", "yatra", "easemytrip", "indigo", "air india", "vistara", "akasa", "spicejet", "flight*", "airline*", "oyo", "airbnb", "hotel*", "agoda", "booking.com"])],
@@ -31,7 +36,7 @@ const CATEGORY_RULES = {
         ["Cash", wordPattern(["atm", "cash withdrawal", "cash withdrawn"])]
     ],
     income: [
-        ["Investments", INVESTMENT_PATTERN],
+        ["Investments", { test: isInvestment }],
         ["Refund & Cashback", wordPattern(["refund*", "cashback", "reward*", "reversed", "reversal"])],
         ["Salary", wordPattern(["salary", "payroll", "sal", "wages", "stipend"])],
         ["Freelance", wordPattern(["freelance*", "consult*", "select ai"])],

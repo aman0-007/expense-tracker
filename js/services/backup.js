@@ -8,6 +8,7 @@ const Backup = {
             exportedAt: new Date().toISOString(),
             settings: AppState.settings,
             categories: AppState.categories,
+            trips: AppState.trips,
             learnedCategories: CategoryMemory.toJSON(),
             transactions: AppState.transactions
         }, null, 2);
@@ -33,12 +34,13 @@ const Backup = {
             transactions,
             skipped: data.transactions.length - transactions.length,
             settings: data.settings || {},
+            trips: Array.isArray(data.trips) ? data.trips : [],
             learnedCategories: data.learnedCategories || {},
             categories: (Array.isArray(data.categories) ? data.categories : []).filter(category => category?.name)
         };
     },
 
-    async restore({ transactions, settings, learnedCategories, categories }) {
+    async restore({ transactions, settings, trips, learnedCategories, categories }) {
         for (const { name, type } of categories) {
             if (!Categories.exists(name)) {
                 await Categories.add(String(name), ["income", "both"].includes(type) ? type : "expense");
@@ -47,6 +49,8 @@ const Backup = {
         if (Number(settings.budget) > 0) await Settings.setBudget(Number(settings.budget));
         if (Object.hasOwn(CURRENCIES, settings.currency)) await Settings.setCurrency(settings.currency);
         if (["light", "dark"].includes(settings.appearance)) await Settings.setAppearance(settings.appearance);
+        Trips.setAll([...trips, ...AppState.trips.filter(trip => !trips.some(item => item?.id === trip.id))]);
+        await Database.setSetting("trips", AppState.trips);
         CategoryMemory.load({ ...CategoryMemory.toJSON(), ...learnedCategories });
         await CategoryMemory.save();
         await Transactions.save(transactions);

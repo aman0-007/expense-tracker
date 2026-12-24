@@ -4,7 +4,7 @@ const Charts = (() => {
     const instances = {};
     let library = null;
 
-    /** 220 KB that only the Analytics page needs, so it does not slow down app launch. */
+    /** 220 KB that only pages with charts need, so it does not slow down app launch. */
     function load() {
         library ??= new Promise((resolve, reject) => {
             const script = document.createElement("script");
@@ -17,6 +17,17 @@ const Charts = (() => {
             document.head.append(script);
         });
         return library;
+    }
+
+    /** Draws once the library is ready and the page has painted; skipped if the user has already moved on. */
+    async function whenVisible(page, drawAll) {
+        try {
+            await load();
+        } catch (error) {
+            console.error(error); // the page still shows its figures and lists
+            return;
+        }
+        requestAnimationFrame(() => (AppState.currentPage === page ? drawAll() : Router.markStale(page)));
     }
 
     function theme() {
@@ -219,5 +230,5 @@ const Charts = (() => {
         });
     }
 
-    return { load, theme, inkOn, series, donut };
+    return { whenVisible, theme, inkOn, series, donut };
 })();

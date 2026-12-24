@@ -3,18 +3,25 @@
 const Analytics = {
     MAX_COLOURS: 6,
 
-    /** Colour slots go to the biggest categories of all time, so a category keeps its colour whatever period is shown. */
-    colouredCategories() {
-        return groupExpenses(AppState.transactions, item => item.category)
+    /** Which chart colour each category gets. The biggest categories of all time have fixed colours. When given
+        a smaller set, e.g. one trip, its own biggest categories fill the colours the fixed ones leave free. */
+    colourSlots(transactions = AppState.transactions) {
+        const biggest = list => groupExpenses(list, item => item.category)
             .map(([name]) => name).filter(name => name !== "Other").slice(0, this.MAX_COLOURS);
+        const fixed = new Map(biggest(AppState.transactions).map((name, slot) => [name, slot]));
+        if (transactions === AppState.transactions) return fixed;
+        const names = biggest(transactions);
+        const slots = new Map(names.filter(name => fixed.has(name)).map(name => [name, fixed.get(name)]));
+        const free = Array.from({ length: this.MAX_COLOURS }, (_, slot) => slot).filter(slot => ![...slots.values()].includes(slot));
+        for (const name of names) if (!slots.has(name)) slots.set(name, free.shift());
+        return slots;
     },
 
     /** Coloured categories in colour order, then everything else together as "Other". */
-    foldCategories(transactions) {
+    foldCategories(transactions, slots = this.colourSlots()) {
         const totals = new Map(groupExpenses(transactions, item => item.category));
-        const names = this.colouredCategories();
-        const groups = names.map((name, slot) => ({ name, slot, total: totals.get(name)?.total || 0 }));
-        const other = [...totals].reduce((sum, [name, { total }]) => (names.includes(name) ? sum : sum + total), 0);
+        const groups = [...slots].sort(([, a], [, b]) => a - b).map(([name, slot]) => ({ name, slot, total: totals.get(name)?.total || 0 }));
+        const other = [...totals].reduce((sum, [name, { total }]) => (slots.has(name) ? sum : sum + total), 0);
         return [...groups, { name: "Other", slot: null, total: other }].filter(group => group.total > 0);
     },
 
@@ -42,12 +49,12 @@ const Analytics = {
     },
 
     /** Spending per day, or per month once days would be too thin to read. */
-    timeline({ transactions, from, to, days, timeframe }) {
+    timeline({ transactions, from, to, days, timeframe }, slots = this.colourSlots()) {
         const monthly = days > 92;
-        const keyOf = item => (monthly ? item.date.slice(0, 7) : item.date);
-        const coloured = new Set(this.colouredCategories());
+        // A trip can include payments made before or after it; those get a column of their own.
+        const keyOf = ({ date }) => (date < from ? "Before" : date > to ? "After" : monthly ? date.slice(0, 7) : date);
         const totals = new Map(groupExpenses(transactions, keyOf));
-        const parts = new Map(groupExpenses(transactions, item => `${keyOf(item)}|${coloured.has(item.category) ? item.category : "Other"}`));
+        const parts = new Map(groupExpenses(transactions, item => `${keyOf(item)}|${slots.has(item.category) ? item.category : "Other"}`));
         const points = [];
         if (monthly) {
             for (let month = from.slice(0, 7); month <= to.slice(0, 7); month = addDays(`${month}-01`, 32).slice(0, 7)) {
@@ -59,6 +66,8 @@ const Analytics = {
                 points.push({ key: date, label: timeframe === "month" ? String(Number(date.slice(8))) : formatDate(date, style) });
             }
         }
+        if (totals.has("Before")) points.unshift({ key: "Before", label: "Before" });
+        if (totals.has("After")) points.push({ key: "After", label: "After" });
         for (const point of points) {
             point.value = totals.get(point.key)?.total || 0;
             point.part = category => parts.get(`${point.key}|${category}`)?.total || 0;

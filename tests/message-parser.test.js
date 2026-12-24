@@ -178,3 +178,28 @@ test("confirmations from insurers, funds, lenders and shops are not income", () 
         ["VM-PNBHFL", "Rs 21000 received towards your home loan. PNB Housing"]
     ]) assert.equal(sms(address, body), null, body);
 });
+
+test("money sent to brokers, funds and deposits is an investment", () => {
+    for (const [body, merchant] of [
+        ["A/C X3407 debited by 5000.0 on date 15Dec26 trf to ANGEL ONE LTD Refno 634912345678 -SBI", "Angel One"],
+        ["ICICI Bank Acct XX123 debited for Rs 500.00 on 15-Dec-26; DHAN credited. UPI:634912345680.", "Dhan"],
+        ["ICICI Bank Acct XX123 debited for Rs 3000.00 on 15-Dec-26; INDMONEY credited. UPI:634912345681.", "INDmoney"],
+        ["INR 1500.00 debited A/c no. XX1234 15-12-26 14:30:00 UPI/P2M/634912345682/MOTILAL OSWAL FIN", "Motilal Oswal"],
+        ["Your A/C X3407 debited by Rs 500 on 15Dec26 for NACH towards SBI MF", null],
+        ["Rs.10000 debited from a/c XX1234 on 15-DEC-26 for Fixed Deposit booking", null]
+    ]) {
+        const result = sms("VK-SBIINB", body);
+        assert.equal(result.type, "expense", body);
+        assert.equal(result.category, "Investments", body);
+        if (merchant) assert.equal(result.merchant, merchant);
+    }
+    assert.equal(sms("VM-HDFCBK", "Rs 236 debited from A/c XX1234 on 15-12-26 towards Debit Card AMC").category, "Other");
+});
+
+test("a broker confirming added funds or a payout is not income; the bank's message is", () => {
+    assert.equal(sms("VM-ANGONE", "Dear Client, Rs. 5000.00 has been added to your Angel One trading account on 15-Dec-26."), null);
+    assert.equal(sms("VM-ZERODH", "Funds of Rs 2000 credited to your Zerodha account."), null);
+    const payout = sms("VM-HDFCBK", "Rs 3000.00 credited to HDFC Bank A/c XX1234 on 15-12-26 by NEFT Cr-ICIC000-ZERODHA BROKING LTD");
+    assert.equal(payout.type, "income");
+    assert.equal(payout.category, "Investments");
+});

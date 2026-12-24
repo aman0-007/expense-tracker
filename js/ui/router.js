@@ -5,8 +5,11 @@ const Router = (() => {
         home: () => HomePage.render(),
         transactions: () => TransactionsPage.render(),
         analysis: () => AnalyticsPage.render(),
-        settings: () => SettingsPage.render()
+        settings: () => SettingsPage.render(),
+        trips: () => TripsPage.render(),
+        trip: () => TripPage.render()
     };
+    const PARENTS = { trip: "trips" }; // where back leads; every other page returns home
     const stale = new Set(Object.keys(pages));
     let renderedOn = todayString();
 
@@ -25,17 +28,17 @@ const Router = (() => {
         AppState.currentPage = page;
         document.body.dataset.page = page;
         document.querySelectorAll(".page").forEach(section => section.classList.toggle("active", section.id === `${page}-page`));
-        markActive(document.querySelectorAll(".nav-item"), item => item.dataset.page === page);
+        markActive(document.querySelectorAll(".nav-item"), item => item.dataset.page === page || (page.startsWith("trip") && item.dataset.page === "home"));
         renderCurrent();
         document.getElementById("page-container").scrollTop = 0;
         window.scrollTo(0, 0);
     }
 
-    /** Android back: close a sheet, then return home, then let Android leave the app. */
+    /** Android back: close a sheet, then go up a page, then let Android leave the app. */
     function handleBack() {
         if (Modal.closeTop()) return true;
         if (AppState.currentPage === "home") return false;
-        show("home");
+        show(PARENTS[AppState.currentPage] || "home");
         return true;
     }
 

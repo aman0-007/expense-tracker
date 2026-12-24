@@ -16,6 +16,9 @@ const TransactionDetails = (() => {
         setText("detailsNote", current.note || "—");
         setText("detailsSource", SOURCE_LABELS[current.source]);
         setText("detailsRef", current.refNo || "");
+        const trip = Trips.tripOf(current);
+        setText("detailsTrip", trip?.name || "");
+        document.getElementById("detailsTripRow").hidden = !trip;
         document.getElementById("detailsRefRow").hidden = !current.refNo;
         document.getElementById("detailsAccount").innerHTML = current.account
             ? `<span class="details-account-chip">${getBankIcon(current.account)}<span>${escapeHTML(current.account)}</span></span>`

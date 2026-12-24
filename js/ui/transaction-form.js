@@ -21,6 +21,7 @@ const TransactionForm = (() => {
     let editing = null;
     let type = "expense";
     let category = "";
+    let tripChosen = false; // until the user picks one, the trip follows the date and category
     let saving = false;
 
     const chip = (value, label, iconMarkup = "") =>
@@ -29,6 +30,20 @@ const TransactionForm = (() => {
     function selectCategory(name) {
         category = name;
         markActive(document.querySelectorAll("#categoryChips .chip"), item => sameName(item.dataset.value, name));
+        showTrip();
+    }
+
+    function showTrip() {
+        if (tripChosen) return;
+        const draft = { trip: editing?.trip, type, category, date: field("date").value, transfer: field("transfer").checked };
+        field("trip").value = Trips.tripOf(draft)?.id || Trips.NOT_ON_A_TRIP;
+    }
+
+    function renderTrips() {
+        tripChosen = false;
+        document.getElementById("tripField").hidden = !AppState.trips.length;
+        field("trip").innerHTML = `<option value="${Trips.NOT_ON_A_TRIP}">Not part of a trip</option>`
+            + AppState.trips.map(trip => `<option value="${escapeHTML(trip.id)}">${escapeHTML(trip.name)} · ${formatPeriod(trip)}</option>`).join("");
     }
 
     function selectAccount(name) {
@@ -75,6 +90,7 @@ const TransactionForm = (() => {
         editing = transaction;
         category = transaction?.category || (initialType === "income" ? "Salary" : "Food");
         const usualAccount = renderAccounts();
+        renderTrips();
         setType(initialType);
 
         field("amount").value = transaction?.amount ?? "";
@@ -85,6 +101,7 @@ const TransactionForm = (() => {
         field("note").value = transaction?.note ?? "";
         field("transfer").checked = Boolean(transaction?.transfer);
         selectAccount(field("account").value);
+        showTrip();
         Modal.open("transactionModal");
     }
 
@@ -107,6 +124,7 @@ const TransactionForm = (() => {
                 time: field("time").value,
                 note: field("note").value.trim()
             };
+            if (tripChosen) transaction.trip = field("trip").value;
             const isTransfer = field("transfer").checked;
             const changes = isTransfer === Boolean(editing?.transfer) ? [transaction] : Transfers.setByHand(transaction, isTransfer);
             await Transactions.save(changes);
@@ -154,6 +172,9 @@ const TransactionForm = (() => {
             field("merchant").value = name;
             selectCategory(SUGGESTIONS[type].find(([label]) => label === name)[1]);
         });
+        field("trip").addEventListener("change", () => { tripChosen = true; });
+        field("date").addEventListener("change", showTrip);
+        field("transfer").addEventListener("change", showTrip);
         field("account").addEventListener("input", event => selectAccount(event.target.value));
         document.getElementById("accountOptions").innerHTML =
             BANKS.map(bank => `<option value="${escapeHTML(bank.name)}"></option>`).join("");

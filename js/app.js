@@ -7,7 +7,7 @@ async function seedSamplesOnFirstVisit(storedSettings) {
 }
 
 async function startApp() {
-    [Modal, Router, TransactionsPage, TransactionDetails, TransactionForm, AnalyticsPage, SettingsPage].forEach(part => part.init());
+    [Modal, Router, TransactionsPage, TransactionDetails, TransactionForm, TripPage, TripForm, AnalyticsPage, SettingsPage].forEach(part => part.init());
     document.addEventListener("click", event => {
         if (event.target.closest("button")) Native.haptic();
     }, { passive: true });

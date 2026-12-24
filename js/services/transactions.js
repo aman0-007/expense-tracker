@@ -34,6 +34,7 @@ function normalizeTransaction(raw) {
     if (raw.refNo) transaction.refNo = String(raw.refNo);
     if (typeof raw.transfer === "boolean") transaction.transfer = raw.transfer;
     if (raw.transfer && raw.transferPair) transaction.transferPair = String(raw.transferPair);
+    if (raw.trip) transaction.trip = String(raw.trip);
     if (raw.smsId) transaction.smsId = String(raw.smsId);
     if (Array.isArray(raw.messages)) {
         transaction.messages = raw.messages

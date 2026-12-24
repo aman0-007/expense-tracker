@@ -30,12 +30,14 @@
     <script defer src="js/core/native-bridge.js"></script>
     <script defer src="js/data/categories.js"></script>
     <script defer src="js/data/banks.js"></script>
+    <script defer src="js/data/investments.js"></script>
     <script defer src="js/data/sample-data.js"></script>
     <script defer src="js/services/categorizer.js"></script>
     <script defer src="js/services/message-parser.js"></script>
     <script defer src="js/services/deduplicator.js"></script>
     <script defer src="js/services/category-memory.js"></script>
     <script defer src="js/services/transfers.js"></script>
+    <script defer src="js/services/trips.js"></script>
     <script defer src="js/services/transactions.js"></script>
     <script defer src="js/services/settings.js"></script>
     <script defer src="js/services/backup.js"></script>
@@ -48,6 +50,10 @@
     <script defer src="js/ui/transaction-details.js"></script>
     <script defer src="js/ui/transaction-form.js"></script>
     <script defer src="js/ui/charts.js"></script>
+    <script defer src="js/ui/breakdowns.js"></script>
+    <script defer src="js/ui/trips-page.js"></script>
+    <script defer src="js/ui/trip-page.js"></script>
+    <script defer src="js/ui/trip-form.js"></script>
     <script defer src="js/ui/analytics-page.js"></script>
     <script defer src="js/ui/settings-page.js"></script>
     <script defer src="js/ui/router.js"></script>
@@ -68,6 +74,8 @@
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7v10H7"/></symbol>
     <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H7M7 21l-4-4 4-4M3 17h14"/></symbol>
+    <symbol id="i-trip" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 7v13M16 7v13"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
     <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7L7 17M17 17H7V7"/></symbol>
     <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
@@ -117,6 +125,12 @@
                 <div class="progress-track"><div class="progress-bar" id="budget-progress"></div></div>
                 <div class="budget-footer"><span id="budget-percent"></span><span id="budget-remaining"></span></div>
             </div>
+
+            <div class="section-heading">
+                <div><h2>Trips</h2><p>See what a journey really cost</p></div>
+                <button type="button" class="text-button" id="allTripsBtn" data-page="trips">All trips</button>
+            </div>
+            <div id="home-trip" class="trip-list"></div>
 
             <div class="section-heading">
                 <div><h2>Recent transactions</h2><p>Your latest activity</p></div>
@@ -239,6 +253,74 @@
             </div>
         </section>
 
+        <section class="page" id="trips-page">
+            <div class="sub-header">
+                <button type="button" class="modal-close" data-page="home" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg></button>
+                <h1>Trips</h1>
+            </div>
+            <div class="trip-list"><button type="button" class="trip-start" data-start-trip><svg class="icon" aria-hidden="true"><use href="#i-trip"></use></svg>Start a trip</button></div>
+            <div id="tripList" class="trip-list"></div>
+            <div class="chart-card" id="tripCompareCard" hidden>
+                <div class="card-heading"><h3>Compare trips</h3><p>Total cost of your latest trips</p></div>
+                <div class="chart-wrapper" style="height:210px"><canvas id="tripCompareChart" role="img" aria-label="Total cost of each trip"></canvas></div>
+                <p class="habit-note" id="tripCompareNote"></p>
+            </div>
+        </section>
+
+        <section class="page" id="trip-page">
+            <div class="sub-header">
+                <button type="button" class="modal-close" data-page="trips" aria-label="Back to trips"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg></button>
+                <div><h1 id="tripTitle"></h1><p id="tripPeriod"></p></div>
+                <button type="button" class="text-button" id="editTripBtn">Edit</button>
+            </div>
+            <div class="balance-card trip-hero">
+                <span class="balance-label">Trip total</span>
+                <strong id="tripTotal"></strong>
+                <span class="balance-label" id="tripRefund"></span>
+                <div id="tripBudget"></div>
+                <button type="button" class="button primary" id="endTripBtn">End trip</button>
+            </div>
+            <div class="analysis-metrics-grid" id="tripMetrics"></div>
+
+            <div class="chart-card" id="tripBookingsCard" hidden>
+                <div class="card-heading"><h3>Booked before the trip?</h3><p>Tick the tickets and hotels that were for this trip.</p></div>
+                <div id="tripBookings"></div>
+                <button type="button" class="button secondary" id="saveBookingsBtn">Done</button>
+            </div>
+
+            <div id="tripCharts">
+                <div class="chart-card">
+                    <div class="card-heading with-actions">
+                        <div><h3>Spending activity</h3><p id="tripChartSubtitle"></p></div>
+                        <div class="chart-mode-toggle">
+                            <button type="button" class="mode-btn active" data-trip-mode="daily" aria-pressed="true">Daily</button>
+                            <button type="button" class="mode-btn" data-trip-mode="total" aria-pressed="false">Total</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper" style="height:230px"><canvas id="tripChart" role="img" aria-label="Trip spending over time"></canvas></div>
+                    <div class="chart-legend" id="tripLegend"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="card-heading"><h3>Categories</h3><p>Where the money went. Tap a slice for its amount.</p></div>
+                    <div class="chart-wrapper" style="height:240px"><canvas id="tripCategoryChart" role="img" aria-label="Trip spending by category"></canvas><div class="donut-center"><span id="tripDonutLabel"></span><strong id="tripDonutValue"></strong></div></div>
+                    <div id="tripCategories" class="card-list"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="card-heading"><h3>Time of day</h3><p>When you spent it</p></div>
+                    <div class="chart-wrapper" style="height:200px"><canvas id="tripDayPartChart" role="img" aria-label="Trip spending by time of day"></canvas></div>
+                    <p class="habit-note" id="tripDayPartNote"></p>
+                </div>
+                <div class="chart-card">
+                    <div class="card-heading"><h3>How you paid</h3><p>By bank, card and payment method</p></div>
+                    <div id="tripAccounts" class="card-list"></div>
+                </div>
+            </div>
+
+            <div class="section-heading"><div><h2>Trip transactions</h2><p>Open one and tap Edit to take it out of the trip</p></div></div>
+            <div id="tripTransactions" class="transaction-list"></div>
+            <div class="trip-list"><button type="button" class="button danger" id="deleteTripBtn"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>Delete trip</button></div>
+        </section>
+
         <section class="page" id="settings-page">
             <h1 class="page-title">Settings</h1>
             <div class="settings-section">
@@ -321,7 +403,7 @@
             </div>
             <input type="file" id="importFile" accept=".json,application/json" hidden>
 
-            <p class="app-version">Expense Tracker 2.2.0<br><span>Your data stays on this device.</span></p>
+            <p class="app-version">Expense Tracker 2.3.0<br><span>Your data stays on this device.</span></p>
         </section>
     </main>
 
@@ -385,6 +467,11 @@
                     <span class="switch"><input type="checkbox" id="transferInput"><span class="slider"></span></span>
                 </label>
 
+                <div class="form-field" id="tripField">
+                    <label for="tripInput">Trip</label>
+                    <select id="tripInput"></select>
+                </div>
+
                 <div class="form-field">
                     <label for="noteInput">Note (optional)</label>
                     <textarea id="noteInput" rows="2"></textarea>
@@ -408,6 +495,7 @@
                 <div><dt>Date</dt><dd id="detailsDate"></dd></div>
                 <div><dt>Time</dt><dd id="detailsTime"></dd></div>
                 <div><dt>Account</dt><dd id="detailsAccount"></dd></div>
+                <div id="detailsTripRow"><dt>Trip</dt><dd id="detailsTrip"></dd></div>
                 <div id="detailsRefRow"><dt>Reference</dt><dd id="detailsRef" class="selectable"></dd></div>
                 <div><dt>Note</dt><dd id="detailsNote" class="selectable"></dd></div>
                 <div><dt>Added by</dt><dd id="detailsSource"></dd></div>
@@ -416,6 +504,26 @@
                 <button type="button" class="button danger" id="deleteTransactionBtn"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>Delete</button>
                 <button type="button" class="button primary" id="editTransactionBtn"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>Edit</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tripModal" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header">
+                <div><h2 id="tripModalTitle"></h2></div>
+                <button type="button" class="modal-close" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+            </div>
+            <form id="tripForm" novalidate>
+                <div class="form-field"><label for="tripNameInput">Where to?</label><input type="text" id="tripNameInput" maxlength="40" placeholder="e.g. Goa" autocomplete="off"></div>
+                <div class="form-row">
+                    <div class="form-field"><label for="tripFromInput">Starts</label><input type="date" id="tripFromInput"></div>
+                    <div class="form-field"><label for="tripToInput">Ends (optional)</label><input type="date" id="tripToInput"></div>
+                </div>
+                <div class="form-field"><label for="tripBudgetInput">Trip budget (optional, <span class="currency-symbol">₹</span>)</label><input type="number" id="tripBudgetInput" min="1" step="any" inputmode="decimal"></div>
+                <p class="modal-text">Spending on these days is added by itself. Bills, investments and transfers between your own accounts are left out, but you can add any payment by hand.</p>
+                <button type="submit" class="button primary" id="saveTripBtn"></button>
+            </form>
         </div>
     </div>
 

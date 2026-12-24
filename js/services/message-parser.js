@@ -108,10 +108,6 @@ const MessageParser = (() => {
     const NOT_A_MERCHANT = /^(?:your|ur|you|a\/c|ac\b|acct?|account|card|bank\s|the\b|rs\b|inr\b|upi\b|vpa$|mobile|block|\d[\d:/.,x* -]*$)|\ba\/c\b|\bcard\s+(?:ending|[x*\d])/i;
     const KEEP_UPPERCASE = new Set(["ATM", "UPI", "IRCTC", "KFC", "LIC", "HDFC", "SBI", "ICICI", "IDFC", "DTH", "BSNL", "PVR", "INOX", "AI", "NEFT", "IMPS", "BESCOM", "OYO", "BSE", "NSE"]);
 
-    const PLATFORMS = [
-        [/angel\s*one|ANGONE/i, "Angel One"], [/zerodha|ZERODH/i, "Zerodha"], [/groww/i, "Groww"], [/upstox/i, "Upstox"]
-    ];
-
     function parseNumber(text) {
         return parseFloat(text.replaceAll(",", ""));
     }
@@ -246,7 +242,7 @@ const MessageParser = (() => {
             return `${bankName} Credit`;
         }
         if (/\batm\b|\bcash\b/i.test(body)) return "ATM Cash Withdrawal";
-        if (INVESTMENT_PATTERN.test(body)) return "Investment";
+        if (isInvestment(body)) return "Investment";
         return `${bankName} Payment`;
     }
 
@@ -268,8 +264,8 @@ const MessageParser = (() => {
         const digits = (parsed.body.match(ACCOUNT) || parsed.body.match(MASKED_NUMBER))?.[1].match(/\d{3,4}$/)?.[0];
         const account = digits ? `${bankName} X${digits}` : bankName === "Bank" ? "Bank Account" : bankName;
 
-        const platform = PLATFORMS.find(([pattern]) => pattern.test(`${address} ${parsed.merchant || parsed.body}`));
-        parsed.merchant = platform?.[1] || parsed.merchant || fallbackMerchant(parsed, bankName);
+        const platform = findInvestmentPlatform(parsed.merchant || parsed.body);
+        parsed.merchant = platform?.name || parsed.merchant || fallbackMerchant(parsed, bankName);
 
         const transaction = buildTransaction(parsed, "sms", account, receivedAt, sms.body);
         transaction.legacySmsIds = legacySmsIds(sms, parsed);

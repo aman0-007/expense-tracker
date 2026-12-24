@@ -25,7 +25,18 @@ const HomePage = {
             ? recent.map(item => transactionRow(item)).join("")
             : emptyState("card", "No transactions yet", "Add your first transaction.");
 
+        this.renderTrip();
         this.renderCategories(month, expenses);
+    },
+
+    /** The trip under way, or one that ended in the last few days. */
+    renderTrip() {
+        const recentlyEnded = trip => Trips.status(trip) === "past" && trip.to >= addDays(todayString(), -3);
+        const current = Trips.current();
+        const trip = current || AppState.trips.find(recentlyEnded);
+        const start = `<button type="button" class="trip-start" data-start-trip>${icon("trip")}Start a trip</button>`;
+        document.getElementById("home-trip").innerHTML = (trip ? tripCard(Trips.summarize(trip)) : "") + (current ? "" : start);
+        document.getElementById("allTripsBtn").hidden = !AppState.trips.length;
     },
 
     renderCategories(transactions, totalExpenses) {

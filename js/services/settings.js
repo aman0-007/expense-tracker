@@ -8,6 +8,7 @@ const Settings = {
         if (Object.hasOwn(CURRENCIES, stored.currency)) settings.currency = stored.currency;
         settings.appearance = stored.appearance === "dark" ? "dark" : "light";
         AppState.dismissedMessages = stored.dismissedMessages || [];
+        Trips.setAll(stored.trips);
         CategoryMemory.load(stored.learnedCategories);
         this.applyTheme();
         this.applyCurrency();

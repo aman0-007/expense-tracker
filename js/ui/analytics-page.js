@@ -4,26 +4,14 @@ const AnalyticsPage = (() => {
     function render() {
         summary = Analytics.summarize(AppState.analytics.timeframe);
         renderMetrics();
-        renderCategoryList();
-        renderAccounts();
+        document.getElementById("category-legend").innerHTML = categoryBreakdown(summary.transactions, Analytics.colourSlots());
+        document.getElementById("accountsList").innerHTML = accountBreakdown(summary.transactions);
         renderCalendar();
         renderTopExpenses();
         renderInsights();
-        renderCharts();
-    }
-
-    async function renderCharts() {
-        try {
-            await Charts.load();
-        } catch (error) {
-            console.error(error); // the figures above are already on screen
-            return;
-        }
-        // Let the page paint first, and skip the work if the user has already moved on.
-        requestAnimationFrame(() => {
-            if (AppState.currentPage !== "analysis") return Router.markStale("analysis");
+        Charts.whenVisible("analysis", () => {
             drawSpending();
-            drawCategories();
+            drawCategoryDonut("categoryChart", "donutLabel", "donutValue", Analytics.foldCategories(summary.transactions));
             drawWeekdays();
             drawMonths();
         });
@@ -72,24 +60,9 @@ const AnalyticsPage = (() => {
         setText("stripAvg", average ? formatCurrency(Math.round(average)) : "–");
         setText("stripActive", String(active.length));
 
-        const labels = points.map(point => point.label);
-        if (cumulative) drawRunningTotal(labels, points);
-        else drawStackedSpending(labels, points, unit, average);
-    }
-
-    function drawStackedSpending(labels, points, unit, average) {
-        const colors = Charts.theme();
-        const datasets = Analytics.foldCategories(summary.transactions).map(({ name, slot }) => ({
-            label: name, color: colors.slot(slot), data: points.map(point => point.part(name))
-        }));
+        if (cumulative) return drawRunningTotal(points.map(point => point.label), points);
         setText("spendingChartSubtitle", `Spending per ${unit} by category`);
-        const reference = points.length > 1 ? average : 0;
-        renderLegend(datasets, reference && `Average ${formatCurrency(Math.round(average))}`);
-        Charts.series("spendingChart", {
-            labels, datasets, stacked: true,
-            reference,
-            footer: items => `Total: ${formatCurrency(items.reduce((sum, item) => sum + item.raw, 0))}`
-        });
+        drawStackedSpending("spendingChart", "spendingLegend", { points, groups: Analytics.foldCategories(summary.transactions), average });
     }
 
     function drawRunningTotal(labels, points) {
@@ -110,23 +83,8 @@ const AnalyticsPage = (() => {
             : `${formatCurrency(difference)} ${running > before ? "more" : "less"} than ${span}`);
         // The budget is left out while it is far away, because it would flatten the lines.
         const reference = isMonth && budget < 1.6 * Math.max(running, before || 0) ? budget : 0;
-        renderLegend(datasets, reference && `Budget ${formatCurrency(budget)}`);
+        document.getElementById("spendingLegend").innerHTML = chartLegend(datasets, reference && `Budget ${formatCurrency(budget)}`);
         Charts.series("spendingChart", { labels, datasets, reference });
-    }
-
-    function renderLegend(datasets, referenceLabel) {
-        document.getElementById("spendingLegend").innerHTML = datasets
-            .map(({ label, color }) => `<span><i style="background:${color}"></i>${escapeHTML(label)}</span>`).join("")
-            + (referenceLabel ? `<span><i class="dashed"></i>${referenceLabel}</span>` : "");
-    }
-
-    function drawCategories() {
-        const showCenter = group => {
-            setText("donutLabel", group ? group.name : "Total spent");
-            setText("donutValue", formatCurrency(group ? group.total : summary.expenses));
-        };
-        showCenter(null);
-        Charts.donut("categoryChart", Analytics.foldCategories(summary.transactions), showCenter);
     }
 
     function drawMonths() {
@@ -190,48 +148,10 @@ const AnalyticsPage = (() => {
         });
     }
 
-    function renderCategoryList() {
-        const groups = groupExpenses(summary.transactions, item => item.category);
-        const coloured = Analytics.colouredCategories();
-        document.getElementById("category-legend").innerHTML = groups.map(([category, { total, count }]) => {
-            const share = percentOf(total, summary.expenses);
-            const color = `var(--chart-${coloured.indexOf(category) + 1 || "other"})`;
-            return `
-                <div class="cat-breakdown-item">
-                    <div class="cat-breakdown-top">
-                        <div class="cat-breakdown-left">
-                            <span class="cat-breakdown-swatch" style="background:${color}"></span>
-                            <span class="cat-breakdown-icon">${getCategoryIcon(category)}</span>
-                            <span class="cat-breakdown-name">${escapeHTML(category)}</span>
-                            <span class="cat-breakdown-count">${count}×</span>
-                        </div>
-                        <div class="cat-breakdown-right">
-                            <span class="cat-breakdown-amount">${formatCurrency(total)}</span>
-                            <span class="cat-breakdown-pct">${share}%</span>
-                        </div>
-                    </div>
-                    <div class="cat-progress-track"><div class="cat-progress-bar" style="width:${share}%;background-color:${color}"></div></div>
-                </div>`;
-        }).join("") || `<p class="card-empty">No spending in this period.</p>`;
-    }
-
-    function renderAccounts() {
-        const groups = groupExpenses(summary.transactions, item => item.account || "Not specified");
-        const highest = groups[0]?.[1].total;
-        document.getElementById("accountsList").innerHTML = groups.map(([account, { total }]) => `
-            <div class="account-row">
-                ${getBankIcon(account)}
-                <div class="account-row-body">
-                    <div class="account-row-top"><span>${escapeHTML(account)}</span><span>${formatCurrency(total)} <small>${percentOf(total, summary.expenses)}%</small></span></div>
-                    <div class="cat-progress-track"><div class="cat-progress-bar" style="width:${percentOf(total, highest)}%"></div></div>
-                </div>
-            </div>`).join("") || `<p class="card-empty">No spending in this period.</p>`;
-    }
-
     function renderTopExpenses() {
         const top = summary.transactions.filter(item => item.type === "expense").sort((a, b) => b.amount - a.amount).slice(0, 4);
         document.getElementById("topTransactions").innerHTML = top.map(item => transactionRow(item)).join("")
-            || `<p class="card-empty">No spending in this period.</p>`;
+            || NOTHING_SPENT;
     }
 
     function insights() {
@@ -280,11 +200,10 @@ const AnalyticsPage = (() => {
             if (day) showCalendarDay(day);
         });
         const modes = document.querySelectorAll("[data-mode]");
-        modes.forEach(button => button.addEventListener("click", async () => {
+        modes.forEach(button => button.addEventListener("click", () => {
             AppState.analytics.chartMode = button.dataset.mode;
             markActive(modes, item => item === button);
-            await Charts.load();
-            drawSpending();
+            Charts.whenVisible("analysis", drawSpending);
         }));
     }
 

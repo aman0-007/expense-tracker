@@ -21,7 +21,7 @@ export function loadApp() {
     vm.createContext(sandbox);
     vm.runInContext(scripts.map(read).join("\n")
         + "\n;var Router = { refresh() {} }; var showToast = () => {};"
-        + "\nvar app = { AppState, BANKS, Transfers, CategoryMemory, flowOf, getTotals, Backup, Categories, MessageParser, Deduplicator, Tracking, Transactions, Analytics, Native,"
+        + "\nvar app = { AppState, BANKS, Trips, Transfers, CategoryMemory, flowOf, getTotals, Backup, Categories, MessageParser, Deduplicator, Tracking, Transactions, Analytics, Native,"
         + " formatCurrency, formatCompact, formatDateGroup, todayString, toDateString, addDays, categorize, getBankIcon, findBankBySender,"
         + " normalizeTransaction, getCategoryIcon, generateSampleTransactions, Database };", sandbox);
     const { app } = sandbox;

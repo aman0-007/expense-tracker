@@ -8,7 +8,7 @@
 
 .balance-label { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
 
-#total-balance {
+#total-balance, #tripTotal {
     display: block;
     margin: 6px 0 20px;
     font-size: clamp(1.6rem, 10vw, 2.5rem);
@@ -392,3 +392,53 @@
 .category-manage-item { display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
 .cat-icon svg { width: 18px; height: 18px; }
 .cat-delete { min-height: 40px; padding: 0 8px; font-size: 0.85rem; font-weight: 600; color: var(--expense); }
+
+/* Trips */
+.sub-header { display: flex; align-items: center; gap: 14px; padding: 24px 20px 16px; }
+.sub-header > div { flex: 1; min-width: 0; }
+.sub-header h1 { font-size: 1.4rem; overflow-wrap: anywhere; }
+.sub-header p { font-size: 0.85rem; color: var(--text-muted); }
+
+.trip-list { display: grid; gap: 12px; padding: 0 20px; }
+.trip-list + .trip-list, .trip-list + .chart-card, .transaction-list + .trip-list { margin-top: 16px; }
+
+.trip-card {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    text-align: left;
+    background-color: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+}
+
+.trip-card .progress-track, .trip-card .progress-bar { display: block; }
+.trip-card .progress-track, .trip-hero .progress-track { margin: 0; }
+.trip-card-main { display: flex; align-items: center; gap: 14px; }
+.trip-card-total { display: grid; justify-items: end; gap: 4px; flex-shrink: 0; }
+.trip-card-total .status-badge { margin: 0; }
+.trip-card-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.8rem; color: var(--text-muted); }
+
+.trip-start {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    font-weight: 600;
+    color: var(--accent-strong);
+    border: 1.5px dashed var(--border-soft);
+    border-radius: var(--radius-md);
+}
+
+.trip-hero { margin-bottom: 16px; }
+.trip-hero #tripTotal { margin-bottom: 8px; }
+#tripBudget { display: grid; gap: 8px; }
+#tripBudget:not(:empty) { margin-top: 12px; }
+#tripBudget .progress-track, #tripBudget .progress-bar { display: block; }
+#endTripBtn { margin-top: 18px; }
+
+.booking-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); cursor: pointer; }
+.booking-row input { flex: none; width: 20px; height: 20px; accent-color: #C25A3F; }
+#saveBookingsBtn { margin-top: 16px; }

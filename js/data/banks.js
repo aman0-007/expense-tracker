@@ -152,9 +152,19 @@ const COMPANY_SIGNATURE = new RegExp(`\\b${COMPANY_KIND}\\b(?: (?:Insurance|Comp
 const ACCOUNT_MOVEMENT = /\b(?:debited|credited|spent|withdrawn|sent)\b/i;
 const MASKED_ACCOUNT = /(?:a\/c|\bacc?t?\b|\baccount\b|\bcard\b)[^\d;]{0,20}[x*]+\d{3,4}/i;
 
+/** Brokers confirm money the bank has already reported, e.g. "Rs 5000 added to your trading account". */
+function isBrokerNotice(address, text) {
+    const signature = text.trim().split(/[\n.]+|\s-\s*/).filter(Boolean).at(-1) || "";
+    const aboutBroker = isInvestmentSender(address)
+        || /\b(?:trading|demat|broking)\s+(?:account|a\/c)\b/i.test(text) && findInvestmentPlatform(text)
+        || signature.length < 40 && findInvestmentPlatform(signature);
+    return Boolean(aboutBroker) && !/\bdebited\b/i.test(text);
+}
+
 /** A message about a numbered bank account is a bank message, whatever the sender code looks like or company it mentions. */
 function isFinancialCompany(address, text) {
     if (ACCOUNT_MOVEMENT.test(text) && MASKED_ACCOUNT.test(text)) return false;
+    if (isBrokerNotice(address, text)) return true;
     if (COMPANY_SENDERS.some(sender => senderCode(address).startsWith(sender))) return true;
     return COMPANY_SIGNATURE.test(text) && !ACCOUNT_MOVEMENT.test(text);
 }

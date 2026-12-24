@@ -5,6 +5,7 @@ const Deduplicator = (() => {
     const SAME_PAYMENT_MS = 15 * 60 * 1000; // a bank SMS can trail the app's notification
 
     const amountKey = item => `${item.type}:${Number(item.amount).toFixed(2)}`;
+    const isBankUnknown = item => item.account === "Bank Account";
     const occurredAt = item => Date.parse(item.createdAt) || 0;
 
     function isSameMessage(a, b) {
@@ -58,6 +59,8 @@ const Deduplicator = (() => {
             const match = sameAmount.find(({ transaction, gap }) => {
                 if (transaction.refNo && transaction.refNo === candidate.refNo) return true;
                 if (!hasSource(transaction, message.source)) return true;
+                // A broker and the bank both reporting one payment
+                if (isBankUnknown(transaction) !== isBankUnknown(candidate)) return transaction.category === candidate.category;
                 // Two apps announcing one payment, e.g. PhonePe and the bank's own app
                 return message.source === "notification" && gap <= SAME_MESSAGE_MS && transaction.account !== candidate.account;
             });
@@ -76,7 +79,8 @@ const Deduplicator = (() => {
     function merge(existing, candidate) {
         existing.messages = [...(existing.messages || []), ...candidate.messages];
         existing.refNo ||= candidate.refNo;
-        if (existing.source === "notification" && candidate.source === "sms") {
+        const isMoreDetailed = existing.source === "notification" || (existing.source === "sms" && isBankUnknown(existing));
+        if (isMoreDetailed && candidate.source === "sms") {
             existing.source = "sms";
             existing.account = candidate.account;
             if (CategoryMemory.PLACEHOLDER.test(existing.merchant)) {
