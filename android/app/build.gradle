@@ -4,25 +4,18 @@ plugins {
 
 android {
     namespace 'com.expensetracker.app'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.expensetracker.app"
-        minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        minSdk 30 // Android 11
+        targetSdk 35
+        versionCode 2
+        versionName "2.0.0"
     }
 
     buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
         debug {
-            debuggable true
             applicationIdSuffix ".debug"
         }
     }
@@ -31,11 +24,30 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    lint {
+        warningsAsErrors false
+        abortOnError true
+    }
 }
 
+// The web app in the repository root is packed into the APK on every build, so there is no second copy to keep in sync.
+def webRoot = rootProject.file('..')
+def webAssets = layout.buildDirectory.dir('generated/webAssets')
+def copyWebAssets = tasks.register('copyWebAssets', Sync) {
+    from(new File(webRoot, 'index.html'))
+    from(new File(webRoot, 'css')) { into 'css' }
+    from(new File(webRoot, 'js')) { into 'js' }
+    from(new File(webRoot, 'assets')) {
+        into 'assets'
+        include 'icon.svg', 'fonts/**'
+    }
+    into(webAssets.map { it.dir('public') })
+}
+android.sourceSets.main.assets.srcDir(webAssets)
+tasks.named('preBuild') { dependsOn(copyWebAssets) }
+
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
-    implementation 'androidx.core:core:1.12.0'
-    implementation 'androidx.webkit:webkit:1.10.0'
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
 }
