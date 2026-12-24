@@ -1,7 +1,7 @@
 const HomePage = {
     render() {
         const month = getMonthTransactions();
-        const { income, expenses, balance } = getTotals(month);
+        const { income, expenses, invested, balance } = getTotals(month);
         const { budget } = AppState.settings;
         const used = percentOf(expenses, budget);
 
@@ -9,6 +9,8 @@ const HomePage = {
         setText("total-balance", formatCurrency(balance));
         setText("total-income", formatCurrency(income));
         setText("total-expenses", formatCurrency(expenses));
+        setText("total-invested", formatCurrency(invested));
+        document.getElementById("invested-summary").hidden = !invested;
         setText("budget-spent", formatCurrency(expenses));
         setText("budget-total", formatCurrency(budget));
         setText("budget-percent", `${used}% used`);

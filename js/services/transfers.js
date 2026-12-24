@@ -1,10 +1,5 @@
 /* Money moved between the user's own accounts. It is kept in the history but is neither income nor spending. */
 
-/** What a transaction means for the totals: "income", "expense" or "transfer". */
-function flowOf(transaction) {
-    return transaction.transfer ? "transfer" : transaction.type;
-}
-
 const Transfers = (() => {
     const WITHOUT_REFERENCE_MS = 10 * 60 * 1000;
     const BY_HAND_MS = 24 * 60 * 60 * 1000;

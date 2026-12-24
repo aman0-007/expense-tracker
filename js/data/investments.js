@@ -32,6 +32,9 @@ const INVESTMENT_PLATFORMS = [
     ["Mudrex", /mudrex/i, ["MUDREX"]]
 ].map(([name, pattern, senders]) => ({ name, pattern, senders }));
 
+const INVESTMENT_CATEGORY = "Investments";
+const INVESTMENT_EARNINGS = /\b(?:dividend|interest)\b/i;
+
 /** Finds the platform a payment went to or came from. */
 function findInvestmentPlatform(text) {
     return INVESTMENT_PLATFORMS.find(platform => platform.pattern.test(text)) || null;

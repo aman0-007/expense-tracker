@@ -53,6 +53,10 @@ const Backup = {
         await Database.setSetting("trips", AppState.trips);
         CategoryMemory.load({ ...CategoryMemory.toJSON(), ...learnedCategories });
         await CategoryMemory.save();
+        // The backup's copy wins, because it holds the user's own changes. Saved first, so nothing can get lost.
+        const copies = Deduplicator.findCopies(AppState.transactions, transactions);
         await Transactions.save(transactions);
+        await Transactions.discard(copies);
+        Router.refresh();
     }
 };

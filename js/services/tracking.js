@@ -74,8 +74,12 @@ const Tracking = (() => {
         if (!added.length) return;
         const [first] = added;
         const trip = Trips.tripOf(first);
+        const flow = flowOf(first);
+        const what = flow === "transfer" ? `Own transfer of ${formatCurrency(first.amount)}`
+            : flow === "investment" && first.type === "expense" ? `${formatCurrency(first.amount)} invested in ${first.merchant}`
+            : `${formatSigned(first.type === "income" ? first.amount : -first.amount)} · ${first.merchant}`;
         showToast(added.length === 1
-            ? `${first.transfer ? `Own transfer of ${formatCurrency(first.amount)}` : `${formatSigned(first.type === "income" ? first.amount : -first.amount)} · ${first.merchant}`} added${trip ? ` to ${trip.name}` : ""}`
+            ? `${what} added${trip ? ` to ${trip.name}` : ""}`
             : `${added.length} new transactions added`);
         Native.haptic();
     }

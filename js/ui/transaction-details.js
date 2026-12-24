@@ -8,7 +8,7 @@ const TransactionDetails = (() => {
 
         setText("detailsMerchant", current.merchant);
         setText("detailsAmount", `${current.type === "income" ? "+" : "−"}${formatCurrency(current.amount)}`);
-        setText("detailsType", { income: "Income", expense: "Expense", transfer: "Own transfer" }[flow]);
+        setText("detailsType", { income: "Income", expense: "Expense", transfer: "Own transfer", investment: current.type === "income" ? "Taken out" : "Invested" }[flow]);
         document.getElementById("detailsHero").dataset.type = flow;
         setText("detailsCategory", current.category);
         setText("detailsDate", formatDate(current.date));

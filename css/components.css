@@ -300,6 +300,7 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 .transaction-amount { flex-shrink: 0; font-weight: 700; white-space: nowrap; }
 .transaction-amount.income { color: var(--income); }
 .transaction-amount.transfer { color: var(--text-muted); }
+.transaction-amount.investment { color: var(--savings); }
 .tx-meta-text { flex: 1; font-size: 0.8rem; color: var(--text-muted); }
 
 .tx-account-badge {
@@ -362,6 +363,7 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 }
 
 .details-hero[data-type="income"] strong { color: var(--income); }
+.details-hero[data-type="investment"] strong { color: var(--savings); }
 .details-hero[data-type="transfer"] strong, [data-type="transfer"] > .type-badge { color: var(--text-main); }
 
 .details-list {

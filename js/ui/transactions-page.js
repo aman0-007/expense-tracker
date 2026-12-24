@@ -36,11 +36,12 @@ const TransactionsPage = (() => {
     }
 
     function summary() {
-        const { income, expenses } = getTotals(items);
+        const { income, expenses, invested } = getTotals(items);
         return [
             plural(items.length, "transaction"),
             expenses && `${formatCurrency(expenses)} spent`,
-            income && `${formatCurrency(income)} received`
+            income && `${formatCurrency(income)} received`,
+            invested && `${formatCurrency(invested)} invested`
         ].filter(Boolean).join(" · ");
     }
 

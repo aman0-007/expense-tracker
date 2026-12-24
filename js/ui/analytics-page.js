@@ -6,6 +6,7 @@ const AnalyticsPage = (() => {
         renderMetrics();
         document.getElementById("category-legend").innerHTML = categoryBreakdown(summary.transactions, Analytics.colourSlots());
         document.getElementById("accountsList").innerHTML = accountBreakdown(summary.transactions);
+        renderInvestments();
         renderCalendar();
         renderTopExpenses();
         renderInsights();
@@ -18,20 +19,20 @@ const AnalyticsPage = (() => {
     }
 
     function renderMetrics() {
-        const { transactions, income, expenses, balance, days, budget, label } = summary;
-        const deposits = transactions.filter(item => item.type === "income").length;
+        const { transactions, income, expenses, savings, days, budget, label } = summary;
+        const deposits = transactions.filter(item => flowOf(item) === "income").length;
         setText("analysis-period", label);
         setText("analysis-tx-count", plural(transactions.length, "transaction"));
         setText("analysis-expense", formatCurrency(expenses));
         setText("analysis-daily-avg", `${formatCurrency(Math.round(expenses / days))} a day`);
         setText("analysis-income", formatCurrency(income));
         setText("analysis-income-count", plural(deposits, "deposit"));
-        setText("analysis-net-savings", formatSigned(balance));
+        setText("analysis-net-savings", formatSigned(savings));
 
         const badge = document.getElementById("analysis-savings-rate");
-        badge.className = `status-badge ${balance < 0 ? "deficit" : "surplus"}`;
+        badge.className = `status-badge ${savings < 0 ? "deficit" : "surplus"}`;
         badge.textContent = income > 0
-            ? `${percentOf(Math.abs(balance), income)}% ${balance < 0 ? "deficit" : "saved"}`
+            ? `${percentOf(Math.abs(savings), income)}% ${savings < 0 ? "deficit" : "saved"}`
             : expenses > 0 ? "No income" : "Balanced";
 
         const used = percentOf(expenses, budget);
@@ -94,11 +95,12 @@ const AnalyticsPage = (() => {
             labels: months.map(month => month.label),
             datasets: [
                 { label: "Income", color: colors.income, data: months.map(month => month.income) },
-                { label: "Spending", color: colors.spending, data: months.map(month => month.expenses) }
+                { label: "Spending", color: colors.spending, data: months.map(month => month.expenses) },
+                { label: "Invested", color: colors.highlight, data: months.map(month => Math.max(0, month.invested)) }
             ],
             footer: ([item]) => {
                 if (!item) return "";
-                const kept = months[item.dataIndex].income - months[item.dataIndex].expenses;
+                const kept = months[item.dataIndex].savings;
                 return `${kept < 0 ? "Overspent" : "Kept"}: ${formatCurrency(Math.abs(kept))}`;
             }
         });
@@ -148,14 +150,22 @@ const AnalyticsPage = (() => {
         });
     }
 
+    function renderInvestments() {
+        const groups = Analytics.investments(summary.transactions);
+        document.getElementById("investedCard").hidden = !groups.length;
+        setText("investedTotal", formatCurrency(summary.invested));
+        document.getElementById("investedList").innerHTML = groups.map(([name, amount]) => `
+            <div class="invested-row"><span>${escapeHTML(name)}</span><strong>${formatCurrency(amount)}</strong></div>`).join("");
+    }
+
     function renderTopExpenses() {
-        const top = summary.transactions.filter(item => item.type === "expense").sort((a, b) => b.amount - a.amount).slice(0, 4);
+        const top = summary.transactions.filter(item => flowOf(item) === "expense").sort((a, b) => b.amount - a.amount).slice(0, 4);
         document.getElementById("topTransactions").innerHTML = top.map(item => transactionRow(item)).join("")
             || NOTHING_SPENT;
     }
 
     function insights() {
-        const { income, expenses, balance, budget, days, timeframe, transactions } = summary;
+        const { income, expenses, invested, savings, budget, days, timeframe, transactions } = summary;
         if (!expenses) return [["target", "income", "No spending in this period yet."]];
 
         const scope = timeframe === "month" ? "your monthly budget" : "your budget for this period";
@@ -173,10 +183,11 @@ const AnalyticsPage = (() => {
             list.push(["trend", forecast > budget ? "expense" : "savings", `At this pace you will spend about <strong>${formatCurrency(forecast)}</strong> by month end.`]);
         }
         if (income > 0) {
-            list.push(balance >= 0
-                ? ["wallet", "income", `You kept <strong>${percentOf(balance, income)}%</strong> of what you earned.`]
-                : ["wallet", "expense", `You spent <strong>${formatCurrency(-balance)}</strong> more than you earned.`]);
+            list.push(savings >= 0
+                ? ["wallet", "income", `You kept <strong>${percentOf(savings, income)}%</strong> of what you earned.`]
+                : ["wallet", "expense", `You spent <strong>${formatCurrency(-savings)}</strong> more than you earned.`]);
         }
+        if (income > 0 && invested > 0) list.push(["trend", "savings", `You invested <strong>${percentOf(invested, income)}%</strong> of what you earned.`]);
         return list;
     }
 

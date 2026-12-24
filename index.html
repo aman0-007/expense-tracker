@@ -105,6 +105,7 @@
                 <div class="balance-summary">
                     <div><span class="summary-label"><span class="dot income"></span>Income</span><strong id="total-income"></strong></div>
                     <div><span class="summary-label"><span class="dot expense"></span>Expenses</span><strong id="total-expenses"></strong></div>
+                    <div id="invested-summary"><span class="summary-label"><span class="dot invested"></span>Invested</span><strong id="total-invested"></strong></div>
                 </div>
             </div>
 
@@ -149,6 +150,7 @@
                 <button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">All</button>
                 <button type="button" class="filter-chip" data-filter="expense" aria-pressed="false">Expenses</button>
                 <button type="button" class="filter-chip" data-filter="income" aria-pressed="false">Income</button>
+                <button type="button" class="filter-chip" data-filter="investment" aria-pressed="false">Invested</button>
                 <button type="button" class="filter-chip" data-filter="transfer" aria-pressed="false">Transfers</button>
             </div>
             <div class="filter-row">
@@ -224,6 +226,11 @@
                 <div id="accountsList" class="card-list"></div>
             </div>
 
+            <div class="chart-card" id="investedCard">
+                <div class="card-heading with-actions"><div><h3>Invested</h3><p>Not counted as spending</p></div><strong id="investedTotal"></strong></div>
+                <div id="investedList"></div>
+            </div>
+
             <div class="chart-card">
                 <div class="card-heading"><h3>Days of the week</h3><p>When you spend the most</p></div>
                 <div class="chart-wrapper" style="height:200px"><canvas id="weekdayChart" role="img" aria-label="Spending by day of the week"></canvas></div>
@@ -237,9 +244,9 @@
             </div>
 
             <div class="chart-card">
-                <div class="card-heading"><h3>Income and spending</h3><p>Last 6 months</p></div>
-                <div class="chart-wrapper" style="height:230px"><canvas id="monthsChart" role="img" aria-label="Income and spending for the last six months"></canvas></div>
-                <div class="chart-legend"><span><i style="background:var(--chart-3)"></i>Income</span><span><i style="background:var(--chart-1)"></i>Spending</span></div>
+                <div class="card-heading"><h3>Income, spending and investments</h3><p>Last 6 months</p></div>
+                <div class="chart-wrapper" style="height:230px"><canvas id="monthsChart" role="img" aria-label="Income, spending and investments for the last six months"></canvas></div>
+                <div class="chart-legend"><span><i style="background:var(--chart-3)"></i>Income</span><span><i style="background:var(--chart-1)"></i>Spending</span><span><i style="background:var(--chart-2)"></i>Invested</span></div>
             </div>
 
             <div class="chart-card">
@@ -403,7 +410,7 @@
             </div>
             <input type="file" id="importFile" accept=".json,application/json" hidden>
 
-            <p class="app-version">Expense Tracker 2.3.0<br><span>Your data stays on this device.</span></p>
+            <p class="app-version">Expense Tracker 2.4.0<br><span>Your data stays on this device.</span></p>
         </section>
     </main>
 
@@ -521,7 +528,7 @@
                     <div class="form-field"><label for="tripToInput">Ends (optional)</label><input type="date" id="tripToInput"></div>
                 </div>
                 <div class="form-field"><label for="tripBudgetInput">Trip budget (optional, <span class="currency-symbol">₹</span>)</label><input type="number" id="tripBudgetInput" min="1" step="any" inputmode="decimal"></div>
-                <p class="modal-text">Spending on these days is added by itself. Bills, investments and transfers between your own accounts are left out, but you can add any payment by hand.</p>
+                <p class="modal-text">Spending on these days is added by itself. Bills are left out unless you add them by hand. Investments and transfers between your own accounts never count.</p>
                 <button type="submit" class="button primary" id="saveTripBtn"></button>
             </form>
         </div>

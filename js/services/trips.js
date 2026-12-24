@@ -4,7 +4,7 @@
 const Trips = (() => {
     const NOT_ON_A_TRIP = "none";
     // Regular payments that happen to fall on a trip day. The user can still add them by hand.
-    const EVERYDAY_CATEGORIES = new Set(["Bills", "Investments"]);
+    const EVERYDAY_CATEGORY = "Bills";
     const BOOKING_WINDOW_DAYS = 90;
     const BOOKING_MERCHANT = /irctc|railway|redbus|abhibus|flight|airline|hotel/i;
     const DAY_PARTS = [["Morning", "5–12", 5], ["Afternoon", "12–5", 12], ["Evening", "5–9", 17], ["Night", "9–5", 21]];
@@ -51,13 +51,13 @@ const Trips = (() => {
     }
 
     function automaticTrip(transaction) {
-        if (flowOf(transaction) !== "expense" || EVERYDAY_CATEGORIES.has(transaction.category)) return undefined;
+        if (flowOf(transaction) !== "expense" || transaction.category === EVERYDAY_CATEGORY) return undefined;
         return AppState.trips.find(trip => covers(trip, transaction.date));
     }
 
     /** The user's choice wins. A choice pointing to a deleted trip no longer counts. */
     function tripOf(transaction) {
-        if (transaction.trip === NOT_ON_A_TRIP) return undefined;
+        if (!isEarnedOrSpent(transaction) || transaction.trip === NOT_ON_A_TRIP) return undefined;
         return (transaction.trip && find(transaction.trip)) || automaticTrip(transaction);
     }
 
@@ -83,13 +83,13 @@ const Trips = (() => {
         if (groups.size) {
             for (const item of AppState.transactions) {
                 const trip = tripOf(item);
-                if (trip && flowOf(item) !== "transfer") groups.get(trip.id).push(item);
+                if (trip) groups.get(trip.id).push(item);
             }
         }
         return AppState.trips.map(trip => ({ trip, transactions: groups.get(trip.id) }));
     }
 
-    function summarize(trip, transactions = AppState.transactions.filter(item => tripOf(item) === trip && flowOf(item) !== "transfer")) {
+    function summarize(trip, transactions = AppState.transactions.filter(item => tripOf(item) === trip)) {
         const today = todayString();
         const state = status(trip);
         const until = state === "past" ? trip.to : state === "current" ? today : trip.from;

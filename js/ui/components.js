@@ -15,7 +15,7 @@ function emptyState(iconName, title, hint) {
 /** @param showDate false where the row already sits under a date heading */
 function transactionRow(item, { showDate = true } = {}) {
     const flow = flowOf(item);
-    const sign = { income: "+", expense: "−", transfer: "" }[flow];
+    const sign = flow === "transfer" ? "" : item.type === "income" ? "+" : "−";
     const meta = [flow === "transfer" ? "Own transfer" : item.category, showDate && formatDate(item.date, "short"), item.time].filter(Boolean).join(" · ");
     const badge = item.account
         ? `<span class="tx-account-badge">${getBankIcon(item.account)}<span>${escapeHTML(item.account)}</span></span>`

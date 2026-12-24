@@ -34,14 +34,17 @@ const TransactionForm = (() => {
     }
 
     function showTrip() {
+        const draft = {
+            trip: editing?.trip, type, category, merchant: field("merchant").value,
+            date: field("date").value, transfer: field("transfer").checked
+        };
+        document.getElementById("tripField").hidden = !AppState.trips.length || !isEarnedOrSpent(draft);
         if (tripChosen) return;
-        const draft = { trip: editing?.trip, type, category, date: field("date").value, transfer: field("transfer").checked };
         field("trip").value = Trips.tripOf(draft)?.id || Trips.NOT_ON_A_TRIP;
     }
 
     function renderTrips() {
         tripChosen = false;
-        document.getElementById("tripField").hidden = !AppState.trips.length;
         field("trip").innerHTML = `<option value="${Trips.NOT_ON_A_TRIP}">Not part of a trip</option>`
             + AppState.trips.map(trip => `<option value="${escapeHTML(trip.id)}">${escapeHTML(trip.name)} · ${formatPeriod(trip)}</option>`).join("");
     }

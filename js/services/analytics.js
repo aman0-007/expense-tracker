@@ -89,13 +89,23 @@ const Analytics = {
         });
     },
 
+    /** Net amount per broker, fund or deposit as [name, amount] pairs, largest first. */
+    investments(transactions) {
+        const totals = new Map();
+        for (const item of transactions) {
+            if (flowOf(item) !== "investment") continue;
+            totals.set(item.merchant, (totals.get(item.merchant) || 0) + (item.type === "expense" ? item.amount : -item.amount));
+        }
+        return [...totals].sort(([, a], [, b]) => b - a);
+    },
+
     /** Income and spending for this month and the ones before it, oldest first. */
     months(count = 6) {
         let month = todayString().slice(0, 7);
         const result = [];
         while (result.length < count) {
-            const { income, expenses } = getTotals(transactionsBetween(`${month}-01`, `${month}-31`));
-            result.unshift({ label: formatDate(`${month}-01`, "monthShort"), income, expenses });
+            const totals = getTotals(transactionsBetween(`${month}-01`, `${month}-31`));
+            result.unshift({ label: formatDate(`${month}-01`, "monthShort"), ...totals });
             month = addDays(`${month}-01`, -1).slice(0, 7);
         }
         return result;
@@ -116,7 +126,7 @@ const Analytics = {
     weekdays(transactions) {
         const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(name => ({ name, total: 0 }));
         for (const item of transactions) {
-            if (item.type === "expense") days[(parseDate(item.date).getDay() + 6) % 7].total += item.amount;
+            if (flowOf(item) === "expense") days[(parseDate(item.date).getDay() + 6) % 7].total += item.amount;
         }
         return days;
     }

@@ -77,11 +77,16 @@ const Transactions = {
     },
 
     async remove(transactions) {
+        await this.discard(transactions);
+        await this.dismissMessages(transactions);
+        Router.refresh();
+    },
+
+    /** Drops transactions without remembering their messages as unwanted. */
+    async discard(transactions) {
         const ids = new Set(transactions.map(item => item.id));
         await Database.remove("transactions", [...ids]);
-        await this.dismissMessages(transactions);
         AppState.transactions = AppState.transactions.filter(item => !ids.has(item.id));
-        Router.refresh();
     },
 
     async clear() {
@@ -110,15 +115,31 @@ const Transactions = {
     }
 };
 
+/** What a transaction means for the totals: "income", "expense", "transfer" or "investment".
+    Money taken back out of an investment is not earned again, so it is an "investment" too; dividends are income. */
+function flowOf(transaction) {
+    if (transaction.transfer) return "transfer";
+    if (transaction.category !== INVESTMENT_CATEGORY) return transaction.type;
+    return transaction.type === "income" && INVESTMENT_EARNINGS.test(transaction.merchant) ? "income" : "investment";
+}
+
+/** Whether the transaction changes what was earned or spent. */
+function isEarnedOrSpent(transaction) {
+    return ["income", "expense"].includes(flowOf(transaction));
+}
+
+/** @returns invested: money put in less money taken out; balance: what is left to use */
 function getTotals(transactions) {
     let income = 0;
     let expenses = 0;
+    let invested = 0;
     for (const item of transactions) {
         const flow = flowOf(item);
         if (flow === "income") income += item.amount;
         else if (flow === "expense") expenses += item.amount;
+        else if (flow === "investment") invested += item.type === "expense" ? item.amount : -item.amount;
     }
-    return { income, expenses, balance: income - expenses };
+    return { income, expenses, invested, savings: income - expenses, balance: income - expenses - invested };
 }
 
 /** Sums expenses by any key and returns [key, {total, count}] pairs, largest first. */

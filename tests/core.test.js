@@ -102,3 +102,13 @@ test("dates are local, also just after midnight in India", () => {
     assert.equal(app.formatDateGroup(app.todayString()), "Today");
     assert.equal(app.formatDateGroup(app.addDays(app.todayString(), -1)), "Yesterday");
 });
+
+test("investments are neither spending nor income, and money taken out lowers them", () => {
+    const app = loadApp();
+    const item = (type, amount, category, merchant = "Zerodha") => ({ type, amount, category, merchant });
+    const totals = app.getTotals([
+        item("income", 50000, "Salary"), item("expense", 10000, "Food"), item("expense", 8000, "Investments"),
+        item("income", 3000, "Investments"), item("income", 200, "Investments", "Dividend")
+    ]);
+    assert.deepEqual({ ...totals }, { income: 50200, expenses: 10000, invested: 5000, savings: 40200, balance: 35200 });
+});

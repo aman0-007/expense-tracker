@@ -201,3 +201,16 @@ test("a corrected category is used the next time, also under a new name and afte
     // A made-up name such as "SBI Payment" stands for many shops, so nothing is learned from it.
     assert.equal(await app.CategoryMemory.learn({ ...before, merchant: "SBI Payment" }, { ...before, merchant: "SBI Payment", category: "Food" }), false);
 });
+
+test("restoring a backup on a phone that already read its inbox does not double anything", async () => {
+    const inbox = [debit(1, "50.00", "SWIGGY", "111111111111"), debit(2, "60.00", "RAVI", "222222222222", NOW + MINUTE)];
+    const old = (await phone({ inbox })).app;
+    await old.Tracking.syncInbox();
+    await old.Transactions.save(old.AppState.transactions.map(item => ({ ...item, note: "mine" })));
+    const { app } = await phone({ inbox });
+    await app.Tracking.syncInbox();
+    await app.Transactions.save([{ id: "cash", type: "expense", amount: 5, category: "Food", date: "2026-01-01" }]);
+    await app.Backup.restore(app.Backup.parse(JSON.stringify({ transactions: old.AppState.transactions })));
+    assert.equal(app.AppState.transactions.length, 3);
+    assert.equal(app.AppState.transactions.filter(item => item.note === "mine").length, 2);
+});

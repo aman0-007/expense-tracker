@@ -40,6 +40,8 @@
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .dot.income { background-color: var(--income); }
 .dot.expense { background-color: var(--expense); }
+.dot.invested { background-color: var(--savings); }
+#invested-summary { grid-column: 1 / -1; }
 
 .quick-actions { display: flex; gap: 12px; padding: 0 20px; margin-top: 16px; }
 
@@ -442,3 +444,7 @@
 .booking-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); cursor: pointer; }
 .booking-row input { flex: none; width: 20px; height: 20px; accent-color: #C25A3F; }
 #saveBookingsBtn { margin-top: 16px; }
+
+/* Investments */
+.invested-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 0.9rem; }
+.invested-row + .invested-row { border-top: 1px solid var(--border-soft); }

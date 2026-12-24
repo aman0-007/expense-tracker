@@ -74,6 +74,18 @@ const Deduplicator = (() => {
         return { add, resolve, remember };
     }
 
+    /** Finds transactions made from the same messages as the incoming ones but stored under another id,
+        e.g. when a backup is restored on a phone that has already read its inbox. */
+    function findCopies(transactions, incoming) {
+        const ids = new Set(incoming.map(item => item.id));
+        const byHash = new Map();
+        for (const message of incoming.flatMap(item => item.messages || [])) {
+            byHash.set(message.hash, [...(byHash.get(message.hash) || []), message]);
+        }
+        return transactions.filter(item => !ids.has(item.id) && (item.messages || [])
+            .some(message => (byHash.get(message.hash) || []).some(other => isSameMessage(message, other))));
+    }
+
     /** Folds a second alert into a known transaction, in place. Bank SMS details beat an app
         notification; anything the user typed is left alone. */
     function merge(existing, candidate) {
@@ -91,5 +103,5 @@ const Deduplicator = (() => {
         return existing;
     }
 
-    return { createIndex, merge };
+    return { createIndex, findCopies, merge };
 })();

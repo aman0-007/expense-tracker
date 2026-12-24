@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-apk="{{APK_STATE}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Expense Tracker for Android: your bank SMS, sorted</title>
+    <meta name="description" content="A private expense tracker for Android. It reads your bank SMS on the phone and turns them into a clear picture of spending, trips and investments. No account, no internet permission.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="theme-color" content="#F9F8F6">
+    <meta property="og:title" content="Expense Tracker for Android">
+    <meta property="og:description" content="Turns bank SMS into a clear picture of your money, privately on your phone.">
+    <link rel="icon" href="demo/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="demo/css/base.css">
+    <link rel="stylesheet" href="site.css">
+    <script defer src="site.js"></script>
+</head>
+<body>
+
+<header class="top">
+    <a class="brand" href="#top"><img src="demo/assets/icon.svg" alt="" width="32" height="32">Expense Tracker</a>
+    <button type="button" class="link-button" id="themeButton">Dark mode</button>
+</header>
+
+<main id="top">
+    <section class="intro">
+        <h1>Your bank already texts you every spend. This adds them up.</h1>
+        <p class="lead">Expense Tracker reads bank SMS on your phone and files each payment by shop, category and account. Nothing to type in, and nothing leaves the phone.</p>
+        <div class="get">
+            <a class="download when-ready" href="ExpenseTracker.apk" download>Download the APK</a>
+            <span class="download is-waiting when-missing">Download coming soon</span>
+            <p class="facts">Version {{VERSION}}<span class="when-ready"> · {{APK_SIZE}}</span> · Android 11 or newer</p>
+        </div>
+    </section>
+
+    <aside class="stage" id="phone" aria-label="Live demo of the app">
+        <div class="phone"><iframe id="demo" src="demo/index.html" title="Expense Tracker running with example data"></iframe></div>
+        <p class="stage-note">This is the real app with example data. Tap around.</p>
+    </aside>
+
+    <section class="block" aria-labelledby="try-title">
+        <h2 id="try-title">Send it a bank SMS</h2>
+        <p>Pick a message or write your own, then watch what the app makes of it.</p>
+        <div class="picks" id="samples" role="group" aria-label="Example messages"></div>
+        <label class="sms"><span id="smsFrom"></span><textarea id="smsText" rows="4" spellcheck="false" aria-label="Message text"></textarea></label>
+        <div class="send-row">
+            <button type="button" class="send" id="sendButton" disabled>Send to the phone</button>
+            <p id="smsResult" role="status"></p>
+        </div>
+    </section>
+
+    <section class="block" aria-labelledby="look-title">
+        <h2 id="look-title">What it does for you</h2>
+        <p>Choose one to open it on the phone.</p>
+        <div class="features" id="features">
+            <button type="button" data-screen="transactions"><strong>Records payments by itself</strong><span>Reads SMS from Indian banks and alerts from Google Pay, PhonePe and Paytm. OTPs, reminders and failed payments are skipped, and one payment is stored once.</span></button>
+            <button type="button" data-screen="trip"><strong>Adds up a trip</strong><span>Start a trip and its spending collects by itself, with a budget, a cost per day and a comparison with past trips.</span></button>
+            <button type="button" data-screen="analysis"><strong>Shows where it went</strong><span>Spending by day, category, account and weekday, compared with last month and your budget.</span></button>
+            <button type="button" data-screen="home"><strong>Keeps investments apart</strong><span>Money sent to Angel One, Zerodha, Groww, SIPs or deposits is shown as invested, not spent. Transfers between your own accounts are left out.</span></button>
+            <button type="button" data-screen="settings"><strong>Stays yours</strong><span>Works offline, exports a backup file whenever you want, and learns when you correct a category.</span></button>
+        </div>
+    </section>
+
+    <section class="block" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install it</h2>
+        <ol class="steps">
+            <li><strong>Download and open the APK.</strong> Android asks whether your browser may install apps. Allow it for this once.</li>
+            <li><strong>Allow SMS access.</strong> The app asks when it first opens. You can say no and add payments by hand.</li>
+            <li><strong>If Android blocks SMS access,</strong> open the phone's Settings › Apps › Expense Tracker, tap ⋮, choose “Allow restricted settings” and try again.</li>
+        </ol>
+        <p class="note">Used an earlier test version? It installs next to this one. In the old app choose Settings › Export backup, import that file in the new app, then remove the old one.</p>
+    </section>
+
+    <section class="block" aria-labelledby="private-title">
+        <h2 id="private-title">Private by design</h2>
+        <p>The Android app has no internet permission, so it cannot send your data anywhere. There is no account, no advert and no tracking. Message text is read on the phone and only the payment details are kept.</p>
+        <p>You can check this yourself: <a href="https://github.com/aman0-007/expense-tracker">the code is on GitHub</a>.</p>
+        <details class="when-ready"><summary>Check the file you downloaded</summary><p>SHA-256</p><code class="selectable">{{APK_HASH}}</code></details>
+    </section>
+</main>
+
+<div class="mobile-get when-ready"><a class="download" href="ExpenseTracker.apk" download>Download the APK</a></div>
+
+</body>
+</html>
