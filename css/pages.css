@@ -214,14 +214,15 @@
 .status-badge.deficit { background-color: var(--expense-soft); color: var(--expense); }
 
 .mini-progress-bar, .cat-progress-track {
-    height: 5px;
+    height: 7px;
     margin-top: 8px;
     border-radius: 3px;
     background-color: var(--bg-secondary);
     overflow: hidden;
 }
 
-.mini-progress-fill, .cat-progress-bar { height: 100%; border-radius: 3px; }
+.mini-progress-fill, .cat-progress-bar { height: 100%; border-radius: 4px; }
+.cat-progress-bar { background-color: var(--chart-2); }
 .mini-progress-fill { background-color: var(--income); }
 .mini-progress-fill.warning { background-color: var(--warning); }
 .mini-progress-fill.danger { background-color: var(--expense); }
@@ -269,6 +270,7 @@
 .cat-breakdown-top, .cat-breakdown-left, .cat-breakdown-right { display: flex; align-items: center; gap: 8px; }
 .cat-breakdown-top { justify-content: space-between; }
 .cat-breakdown-left { min-width: 0; }
+.cat-breakdown-swatch { width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; }
 .cat-breakdown-icon svg { display: block; width: 16px; height: 16px; }
 .cat-breakdown-name, .cat-breakdown-amount { font-size: 0.88rem; font-weight: 600; }
 .cat-breakdown-count, .cat-breakdown-pct { font-size: 0.78rem; color: var(--text-muted); }
@@ -276,22 +278,28 @@
 
 .habit-note { margin-top: 14px; padding: 12px 14px; font-size: 0.85rem; background-color: var(--bg-dominant); border-radius: 12px; }
 
-.accounts-list { margin-top: 12px; }
+.account-row { display: flex; align-items: center; gap: 12px; }
+.account-row > svg, .account-row > img { width: 34px; height: 34px; flex-shrink: 0; }
+.account-row-body { flex: 1; min-width: 0; }
+.account-row-top { display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; font-weight: 600; }
+.account-row-top > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-row-top > span:last-child { flex-shrink: 0; }
+.account-row-top small { font-size: 0.78rem; font-weight: 400; color: var(--text-muted); }
 
-.account-pill {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 0;
-    font-size: 0.85rem;
-}
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 0.78rem; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 10px; height: 10px; border-radius: 3px; }
 
-.account-pill + .account-pill { border-top: 1px solid var(--border-soft); }
-.account-pill-name { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
-.account-pill-name svg { width: 16px; height: 16px; flex-shrink: 0; }
-.account-pill-amt { flex-shrink: 0; font-weight: 600; }
-.account-pill-amt small { color: var(--text-muted); font-weight: 400; }
+.chart-legend i.dashed { width: 16px; height: 0; border-top: 2px dashed var(--text-main); border-radius: 0; }
+
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.calendar > span { font-size: 0.72rem; color: var(--text-muted); }
+.calendar-day { min-height: 38px; border-radius: 9px; font-size: 0.78rem; font-weight: 600; background-color: var(--bg-secondary); }
+.calendar-day:disabled { opacity: 0.3; }
+.calendar-day.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text-main); }
+.calendar-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-size: 0.82rem; }
+.calendar-scale { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 0.74rem; color: var(--text-muted); }
+.calendar-scale i { width: 12px; height: 12px; border-radius: 3px; background-color: var(--bg-secondary); }
 
 .top-transactions .transaction-item { padding: 10px 0; margin: 0; border: none; border-radius: 0; box-shadow: none; }
 .top-transactions .transaction-item + .transaction-item { border-top: 1px solid var(--border-soft); }

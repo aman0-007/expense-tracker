@@ -25,6 +25,8 @@
     font-weight: 600;
 }
 
+.bank-logo { border-radius: 24%; background-color: #FFFFFF; box-shadow: 0 0 0 1px var(--border-soft); }
+
 /* ---------- Chips ---------- */
 .chip {
     display: inline-flex;
@@ -41,7 +43,7 @@
     white-space: nowrap;
 }
 
-.chip svg { width: 16px; height: 16px; flex-shrink: 0; }
+.chip svg, .chip img { width: 18px; height: 18px; flex-shrink: 0; }
 
 .chip.active {
     border-color: var(--accent);
@@ -306,7 +308,7 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
     color: var(--text-muted);
 }
 
-.tx-account-badge svg { width: 14px; height: 14px; flex-shrink: 0; }
+.tx-account-badge svg, .tx-account-badge img { width: 18px; height: 18px; flex-shrink: 0; }
 
 .category-info strong { font-size: 0.95rem; font-weight: 600; }
 .category-info > span { display: block; font-size: 0.8rem; color: var(--text-muted); }
@@ -378,4 +380,4 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 .details-list dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
 .details-account-chip { display: inline-flex; align-items: center; gap: 7px; }
-.details-account-chip svg { width: 18px; height: 18px; flex-shrink: 0; }
+.details-account-chip svg, .details-account-chip img { width: 26px; height: 26px; flex-shrink: 0; }

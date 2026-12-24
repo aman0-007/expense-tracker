@@ -36,8 +36,8 @@
     --expense-soft: rgba(217, 83, 79, 0.12);
     --savings-soft: rgba(61, 90, 128, 0.12);
 
-    --chart-1: #E07A5F; --chart-2: #3E8E68; --chart-3: #3D5A80; --chart-4: #F4A261; --chart-5: #8D6A9F;
-    --chart-6: #2A9D8F; --chart-7: #B5838D; --chart-8: #6D8A3A; --chart-9: #457B9D; --chart-10: #8CA396;
+    /* Order matters: neighbouring colours were checked for colour-blind readers. */
+    --chart-1: #F47230; --chart-2: #257DE0; --chart-3: #00B894; --chart-4: #F2A600; --chart-5: #EE7FAC; --chart-6: #008A17; --chart-other: #9AA3AD;
 
     --radius-lg: 24px;
     --radius-md: 16px;
@@ -64,8 +64,7 @@
 
     --savings-soft: rgba(100, 181, 246, 0.16);
 
-    --chart-1: #EC8B70; --chart-2: #4EAA7E; --chart-3: #64B5F6; --chart-4: #FFB74D; --chart-5: #BA8FD0;
-    --chart-6: #4DD0C4; --chart-7: #D9A3AD; --chart-8: #A9C46C; --chart-9: #7FA9C9; --chart-10: #90A4AE;
+    --chart-1: #E76624; --chart-2: #338CED; --chart-3: #00A888; --chart-4: #D28E05; --chart-5: #E24D8B; --chart-6: #0AAC23; --chart-other: #6B7685;
 
     --shadow-card: none;
     --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.5);

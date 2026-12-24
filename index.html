@@ -29,7 +29,6 @@
     <script defer src="js/core/db.js"></script>
     <script defer src="js/core/native-bridge.js"></script>
     <script defer src="js/data/categories.js"></script>
-    <script defer src="js/data/bank-logos.js"></script>
     <script defer src="js/data/banks.js"></script>
     <script defer src="js/data/sample-data.js"></script>
     <script defer src="js/services/categorizer.js"></script>
@@ -187,7 +186,8 @@
                         <button type="button" class="mode-btn" data-mode="cumulative" aria-pressed="false">Total</button>
                     </div>
                 </div>
-                <div class="chart-wrapper" style="height:230px"><canvas id="spendingChart" role="img" aria-label="Spending over time"></canvas></div>
+                <div class="chart-wrapper" style="height:250px"><canvas id="spendingChart" role="img" aria-label="Spending over time"></canvas></div>
+                <div class="chart-legend" id="spendingLegend"></div>
                 <div class="chart-stat-strip">
                     <div><span id="stripPeakLabel"></span><strong id="stripPeak"></strong></div>
                     <div><span id="stripAvgLabel"></span><strong id="stripAvg"></strong></div>
@@ -196,26 +196,32 @@
             </div>
 
             <div class="chart-card">
-                <div class="card-heading"><h3>Categories</h3><p>Where the money went</p></div>
-                <div class="chart-wrapper" style="height:230px"><canvas id="categoryChart" role="img" aria-label="Spending by category"></canvas><div class="donut-center"><span id="donutLabel"></span><strong id="donutValue"></strong></div></div>
+                <div class="card-heading"><h3>Categories</h3><p>Where the money went. Tap a slice for its amount.</p></div>
+                <div class="chart-wrapper" style="height:250px"><canvas id="categoryChart" role="img" aria-label="Spending by category"></canvas><div class="donut-center"><span id="donutLabel"></span><strong id="donutValue"></strong></div></div>
                 <div id="category-legend" class="card-list"></div>
             </div>
 
             <div class="chart-card">
-                <div class="card-heading"><h3>Money in and out</h3><p>Income compared with spending</p></div>
-                <div class="chart-wrapper" style="height:200px"><canvas id="cashflowChart" role="img" aria-label="Income, spending and difference"></canvas></div>
+                <div class="card-heading"><h3>Accounts</h3><p>Spending by bank, card and payment method</p></div>
+                <div id="accountsList" class="card-list"></div>
             </div>
 
             <div class="chart-card">
                 <div class="card-heading"><h3>Days of the week</h3><p>When you spend the most</p></div>
-                <div class="chart-wrapper" style="height:190px"><canvas id="weekdayChart" role="img" aria-label="Spending by day of the week"></canvas></div>
+                <div class="chart-wrapper" style="height:200px"><canvas id="weekdayChart" role="img" aria-label="Spending by day of the week"></canvas></div>
                 <p class="habit-note" id="weekdayHabit"></p>
             </div>
 
             <div class="chart-card">
-                <div class="card-heading"><h3>Accounts</h3><p>Spending by bank, card and payment method</p></div>
-                <div class="chart-wrapper" style="height:180px"><canvas id="accountsChart" role="img" aria-label="Spending by account"></canvas></div>
-                <div id="accountsList" class="accounts-list"></div>
+                <div class="card-heading"><h3>Spending calendar</h3><p>Last 5 weeks. Tap a day for details.</p></div>
+                <div class="calendar" id="spendingCalendar"></div>
+                <div class="calendar-footer"><span id="calendarDetail" aria-live="polite"></span><span class="calendar-scale" id="calendarScale"></span></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-heading"><h3>Income and spending</h3><p>Last 6 months</p></div>
+                <div class="chart-wrapper" style="height:230px"><canvas id="monthsChart" role="img" aria-label="Income and spending for the last six months"></canvas></div>
+                <div class="chart-legend"><span><i style="background:var(--chart-3)"></i>Income</span><span><i style="background:var(--chart-1)"></i>Spending</span></div>
             </div>
 
             <div class="chart-card">
@@ -311,7 +317,7 @@
             </div>
             <input type="file" id="importFile" accept=".json,application/json" hidden>
 
-            <p class="app-version">Expense Tracker 2.0.0<br><span>Your data stays on this device.</span></p>
+            <p class="app-version">Expense Tracker 2.1.0<br><span>Your data stays on this device.</span></p>
         </section>
     </main>
 

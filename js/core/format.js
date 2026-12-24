@@ -87,3 +87,9 @@ function hashText(text) {
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
+
+/** Blends two #rrggbb colours; amount 0 gives the first, 1 the second. */
+function mixColours(from, to, amount) {
+    const channel = (hex, index) => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+    return `#${[0, 1, 2].map(index => Math.round(channel(from, index) + (channel(to, index) - channel(from, index)) * amount).toString(16).padStart(2, "0")).join("")}`;
+}

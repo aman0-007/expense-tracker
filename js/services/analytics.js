@@ -1,6 +1,23 @@
 /* Pure calculations behind the Analytics page. */
 
 const Analytics = {
+    MAX_COLOURS: 6,
+
+    /** Colour slots go to the biggest categories of all time, so a category keeps its colour whatever period is shown. */
+    colouredCategories() {
+        return groupExpenses(AppState.transactions, item => item.category)
+            .map(([name]) => name).filter(name => name !== "Other").slice(0, this.MAX_COLOURS);
+    },
+
+    /** Coloured categories in colour order, then everything else together as "Other". */
+    foldCategories(transactions) {
+        const totals = new Map(groupExpenses(transactions, item => item.category));
+        const names = this.colouredCategories();
+        const groups = names.map((name, slot) => ({ name, slot, total: totals.get(name)?.total || 0 }));
+        const other = [...totals].reduce((sum, [name, { total }]) => (names.includes(name) ? sum : sum + total), 0);
+        return [...groups, { name: "Other", slot: null, total: other }].filter(group => group.total > 0);
+    },
+
     /** "week" and "30days" are exact day counts that include today, matching the bars on the chart. */
     period(timeframe) {
         const today = todayString();
@@ -27,7 +44,10 @@ const Analytics = {
     /** Spending per day, or per month once days would be too thin to read. */
     timeline({ transactions, from, to, days, timeframe }) {
         const monthly = days > 92;
-        const totals = new Map(groupExpenses(transactions, item => (monthly ? item.date.slice(0, 7) : item.date)));
+        const keyOf = item => (monthly ? item.date.slice(0, 7) : item.date);
+        const coloured = new Set(this.colouredCategories());
+        const totals = new Map(groupExpenses(transactions, keyOf));
+        const parts = new Map(groupExpenses(transactions, item => `${keyOf(item)}|${coloured.has(item.category) ? item.category : "Other"}`));
         const points = [];
         if (monthly) {
             for (let month = from.slice(0, 7); month <= to.slice(0, 7); month = addDays(`${month}-01`, 32).slice(0, 7)) {
@@ -39,8 +59,48 @@ const Analytics = {
                 points.push({ key: date, label: timeframe === "month" ? String(Number(date.slice(8))) : formatDate(date, style) });
             }
         }
-        for (const point of points) point.value = totals.get(point.key)?.total || 0;
+        for (const point of points) {
+            point.value = totals.get(point.key)?.total || 0;
+            point.part = category => parts.get(`${point.key}|${category}`)?.total || 0;
+        }
         return { monthly, points };
+    },
+
+    /** Running total of the period before, day by day, for as many days as have passed in this one. */
+    previousRunningTotal({ timeframe, from, days }) {
+        if (timeframe === "all") return null;
+        const start = timeframe === "month" ? `${addDays(from, -1).slice(0, 7)}-01` : addDays(from, -days);
+        const lastDay = addDays(from, -1);
+        const totals = new Map(groupExpenses(transactionsBetween(start, lastDay), item => item.date));
+        if (!totals.size) return null;
+        let running = 0;
+        return Array.from({ length: days }, (_, index) => {
+            const date = addDays(start, index);
+            return date > lastDay ? null : (running += totals.get(date)?.total || 0);
+        });
+    },
+
+    /** Income and spending for this month and the ones before it, oldest first. */
+    months(count = 6) {
+        let month = todayString().slice(0, 7);
+        const result = [];
+        while (result.length < count) {
+            const { income, expenses } = getTotals(transactionsBetween(`${month}-01`, `${month}-31`));
+            result.unshift({ label: formatDate(`${month}-01`, "monthShort"), income, expenses });
+            month = addDays(`${month}-01`, -1).slice(0, 7);
+        }
+        return result;
+    },
+
+    /** Whole weeks, Monday first, ending with the current one. */
+    calendar(weeks = 5) {
+        const today = todayString();
+        const start = addDays(startOfWeek(), -7 * (weeks - 1));
+        const totals = new Map(groupExpenses(transactionsBetween(start, today), item => item.date));
+        return Array.from({ length: weeks * 7 }, (_, index) => {
+            const date = addDays(start, index);
+            return { date, isFuture: date > today, total: 0, count: 0, ...totals.get(date) };
+        });
     },
 
     /** Spending from Monday to Sunday. */

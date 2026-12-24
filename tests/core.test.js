@@ -69,6 +69,26 @@ test("analytics periods match their labels", () => {
     }
 });
 
+test("chart data adds up and categories keep their colour", () => {
+    const today = app.todayString();
+    const names = ["Food", "Bills", "Travel", "Health", "Shopping", "Transport", "Education", "Other"];
+    app.AppState.transactions = names.flatMap((category, i) => [0, 3, 8].map(day => ({ ...expense(`${category}${day}`, app.addDays(today, -day), 800 - i * 100), category })))
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+    const slots = timeframe => new Map(Array.from(app.Analytics.foldCategories(app.Analytics.summarize(timeframe).transactions), group => [group.name, group.slot]));
+    for (const [name, slot] of slots("week")) assert.equal(slots("all").get(name), slot);
+
+    const summary = app.Analytics.summarize("week");
+    const groups = app.Analytics.foldCategories(summary.transactions);
+    assert.equal(groups.reduce((sum, group) => sum + group.total, 0), summary.expenses);
+    for (const point of app.Analytics.timeline(summary).points) {
+        assert.equal(groups.reduce((sum, group) => sum + point.part(group.name), 0), point.value);
+    }
+    assert.equal(app.Analytics.previousRunningTotal(summary).at(-1), 3600);
+    assert.equal(app.Analytics.calendar().length, 35);
+    assert.equal(app.Analytics.calendar().find(day => day.date === today).total, 3600);
+    assert.equal(app.Analytics.months().length, 6);
+});
+
 test("dates are local, also just after midnight in India", () => {
     mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T02:00:00+05:30") });
     try {
