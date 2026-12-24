@@ -25,7 +25,8 @@
     font-weight: 600;
 }
 
-.bank-logo { border-radius: 24%; background-color: #FFFFFF; box-shadow: 0 0 0 1px var(--border-soft); }
+.bank-logo { object-fit: contain; }
+[data-theme="dark"] .bank-logo.dark-ink { filter: brightness(1.7); }
 
 /* ---------- Chips ---------- */
 .chip {

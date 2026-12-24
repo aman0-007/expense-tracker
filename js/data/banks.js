@@ -62,7 +62,7 @@ const BANKS = [
 
     // Payments banks
     ["Airtel Payments Bank", "#E40000", ["AIRBNK", "AIRTELPB"], ["Airtel Payments Bank"], "airtel"],
-    ["Paytm Bank", "#00B9F1", ["PAYTM", "PYTM"], ["Paytm Payments Bank", "Paytm Bank"], "paytmbank"],
+    ["Paytm Bank", "#00B9F1", ["PAYTM", "PYTM"], ["Paytm Payments Bank", "Paytm Bank"], "paytm.svg"],
     ["India Post Payments Bank", "#C8202F", ["IPBMSG", "IPPB"], ["India Post Payments Bank", "IPPB"], "ippbonline"],
     ["Fino Bank", "#5D2E8C", ["FINOBK", "FINOPB"], ["Fino Payments Bank", "Fino Bank"], "finobank"],
     ["Jio Payments Bank", "#0F3CC9", ["JIOPBS", "JIOBNK"], ["Jio Payments Bank"], "jiopaymentsbank"],
@@ -181,16 +181,19 @@ function getBankIcon(account) {
 const APP_LOGOS = [
     [/\b(?:google pay|gpay)\b/i, "googlepay.svg"],
     [/\bphonepe\b/i, "phonepe.svg"],
-    [/\bpaytm\b/i, "paytmbank.png"],
+    [/\bpaytm\b/i, "paytm.svg"],
     [/\bsamsung (?:pay|wallet)\b/i, "samsungpay.svg"]
 ];
 
-const logoImage = file => `<img class="bank-logo" src="assets/banks/${file}" alt="" decoding="async">`;
+// Navy and maroon logos, which are brightened in the dark theme so they stay visible.
+const DARK_INK_LOGOS = new Set(["axisbank.png", "csb.png", "equitasbank.png", "icicibank.png", "indusind.png", "rblbank.png", "tmb.png", "unionbankonline.png"]);
+
+const logoImage = file => `<img class="bank-logo${DARK_INK_LOGOS.has(file) ? " dark-ink" : ""}" src="assets/banks/${file}" alt="" decoding="async">`;
 
 function resolveBankIcon(name) {
     // Its own display name first: some, like "Capital SFB", never appear in messages.
     const bank = BANKS.find(item => name === item.name || name.startsWith(`${item.name} `)) || findBankInText(name);
-    if (bank) return bank.logo ? logoImage(`${bank.logo}.png`) : monogramBadge(bank.name, bank.color);
+    if (bank) return bank.logo ? logoImage(bank.logo.includes(".") ? bank.logo : `${bank.logo}.png`) : monogramBadge(bank.name, bank.color);
     const app = APP_LOGOS.find(([pattern]) => pattern.test(name));
     if (app) return logoImage(app[1]);
     if (/\b(?:upi|bhim|cred|super\.money|navi)\b/i.test(name)) return ACCOUNT_ICONS.upi;
