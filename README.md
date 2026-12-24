@@ -9,12 +9,13 @@
 A private expense tracker for Android. It has no login, no adverts and no internet permission.
 
 [![Publish](https://github.com/aman0-007/expense-tracker/actions/workflows/publish.yml/badge.svg)](https://github.com/aman0-007/expense-tracker/actions/workflows/publish.yml)
+[![Latest version](https://img.shields.io/github/v/release/aman0-007/expense-tracker?label=version&color=c9573a)](https://github.com/aman0-007/expense-tracker/releases/latest)
 [![Android 11+](https://img.shields.io/badge/Android-11%2B-1f6b4c?logo=android&logoColor=white)](https://aman0-007.github.io/expense-tracker/#install)
 [![JavaScript](https://img.shields.io/badge/JavaScript-no_framework-f0b429?logo=javascript&logoColor=white)](js)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4-ff6384?logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5b667a)](LICENSE)
 
-[**Try it and download the APK**](https://aman0-007.github.io/expense-tracker/)
+[**Try it and download the APK**](https://aman0-007.github.io/expense-tracker/) or see [all versions](https://github.com/aman0-007/expense-tracker/releases)
 
 </div>
 
@@ -82,14 +83,16 @@ npm run dev        # http://localhost:3000
 
 ## Publish it
 
-`.github/workflows/publish.yml` runs on every push to `main`. It tests the code, builds the signed APK, and publishes the website with that APK. If a test fails, the last good version stays online. A tag such as `v2.4.1` also creates a GitHub release.
+`.github/workflows/publish.yml` runs on every push to `main`. It tests the code, builds the signed APK, and publishes the website with that APK. If a test fails, the last good version stays online.
+
+When a push has a new version number, the workflow also tags it and adds the APK to [Releases](https://github.com/aman0-007/expense-tracker/releases). Every version stays there, while the website offers only the latest.
 
 A copy of this repository needs this once, under Settings:
 
 1. **Pages › Source:** choose *GitHub Actions*.
 2. **Secrets and variables › Actions:** add the repository secrets `ANDROID_KEYSTORE_BASE64` (the keystore file as base64, with key alias `expense-tracker`) and `ANDROID_KEYSTORE_PASSWORD`.
 
-Keep the keystore safe, because Android only accepts an update signed with the same key. For each new version, raise `versionCode` and `versionName` in `android/app/build.gradle`, `version` in `package.json`, and the number at the bottom of Settings in `index.html`.
+Keep the keystore safe, because Android only accepts an update signed with the same key. For each new version, raise `versionCode` and `versionName` in `android/app/build.gradle`, `version` in `package.json`, and the number at the bottom of Settings in `index.html`. The tests check that the three agree.
 
 ## Where things are
 
@@ -104,7 +107,7 @@ js/services/         Reading messages, categories, duplicates, transfers, trips,
 js/ui/               Pages, forms, charts and shared components
 tests/               Run against the same scripts the app loads
 website/             The download page and its live demo
-scripts/             Builds the website and the icons
+scripts/             Builds the website and the icons, and writes release notes
 android/             The Android app: shows the page, and reads SMS and alerts
 ```
 

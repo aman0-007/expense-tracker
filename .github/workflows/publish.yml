@@ -3,7 +3,6 @@ name: Test, build and publish
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -126,17 +125,39 @@ jobs:
         if: steps.pages.outputs.enabled == 'true'
         id: deploy
 
+  # Each version gets one release, made by the first push that carries its number. Later pushes with the
+  # same number only update the website.
   release:
     name: GitHub release
     needs: [ test, apk ]
-    if: startsWith(github.ref, 'refs/tags/v') && needs.apk.outputs.signed == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.apk.outputs.signed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the notes list the commits since the last release
+
+      - name: Check whether this version is released
+        id: version
+        run: |
+          tag="v$(jq -r .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git tag --list "$tag")" ]; then echo "new=false"; else echo "new=true"; fi >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
+        if: steps.version.outputs.new == 'true'
         with:
           name: ExpenseTracker
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: ExpenseTracker.apk
+
+      - name: Create the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mv ExpenseTracker.apk "ExpenseTracker-$TAG.apk"
+          sh scripts/release-notes.sh > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "ExpenseTracker-$TAG.apk" --target "$GITHUB_SHA" --title "Expense Tracker $TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest
