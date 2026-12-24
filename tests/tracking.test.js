@@ -143,3 +143,61 @@ test("a large inbox is filed quickly", async () => {
     assert.equal(device.app.AppState.transactions.length, 5000);
     assert.ok(performance.now() - started < 5000);
 });
+
+const hdfcDebit = (id, amount, to, ref, date) => ({ id, address: "VM-HDFCBK", body: `Sent Rs.${amount} From HDFC Bank A/C *1234 To ${to} On 15/12/26 Ref ${ref}`, date });
+const sbiCredit = (id, amount, from, ref, date) => ({ id, address: "VK-SBIINB", body: `Dear SBI User, your A/c X3407-credited by Rs.${amount} on 15Dec26 transfer from ${from} Ref No ${ref} -SBI`, date });
+const flows = app => Array.from(app.AppState.transactions, item => app.flowOf(item)).sort().join();
+
+test("a transfer between own accounts is neither income nor spending", async () => {
+    const device = await phone({ inbox: [hdfcDebit(1, "5000.00", "AMAN", "999999999999", NOW), sbiCredit(2, "5000.00", "AMAN", "999999999999", NOW + MINUTE)] });
+    await device.app.Tracking.syncInbox();
+    assert.equal(flows(device.app), "transfer,transfer");
+    const { income, expenses } = device.app.getTotals(device.app.AppState.transactions);
+    assert.equal(income + expenses, 0);
+    // The user can overrule it, for both sides, and it stays that way.
+    await device.app.Transactions.save(device.app.Transfers.setByHand(device.app.AppState.transactions[0], false));
+    await device.app.Transactions.linkTransfers();
+    assert.equal(flows(device.app), "expense,income");
+});
+
+test("lookalikes are not taken for transfers", async () => {
+    for (const inbox of [
+        [hdfcDebit(1, "500.00", "RAVI", "111111111111", NOW), sbiCredit(2, "500.00", "MEENA", "222222222222", NOW + MINUTE)], // different references
+        [hdfcDebit(1, "500.00", "SWIGGY", "none", NOW), sbiCredit(2, "500.00", "MEENA", "222222222222", NOW + MINUTE)], // a shop
+        [hdfcDebit(1, "500.00", "RAVI", "none", NOW), sbiCredit(2, "500.00", "MEENA", "222222222222", NOW + 60 * MINUTE)], // far apart
+        [{ ...sbiCredit(1, "500.00", "RAVI", "333333333333", NOW + MINUTE) }, debit(2, "500.00", "RAVI", "333333333333", NOW)] // reversal on one account
+    ]) {
+        const device = await phone({ inbox });
+        await device.app.Tracking.syncInbox();
+        assert.equal(flows(device.app), "expense,income", inbox[0].body);
+    }
+});
+
+test("marking one side by hand also marks the other", async () => {
+    const device = await phone({ inbox: [hdfcDebit(1, "700.00", "SELF", "111111111111", NOW), sbiCredit(2, "700.00", "SELF", "222222222222", NOW + 60 * MINUTE)] });
+    const { app } = device;
+    await app.Tracking.syncInbox();
+    await app.Transactions.save(app.Transfers.setByHand(app.AppState.transactions[0], true));
+    assert.equal(flows(app), "transfer,transfer");
+});
+
+test("a corrected category is used the next time, also under a new name and after a backup", async () => {
+    const device = await phone();
+    const { app } = device;
+    await app.Tracking.receiveSms(debit(1, "50.00", "NIMAI DAS AGENCY", "111111111111"));
+    const [before] = app.AppState.transactions;
+    assert.equal(before.category, "Other");
+    const after = { ...before, merchant: "Milk man", category: "Groceries" };
+    await app.Transactions.save([after]);
+    assert.equal(await app.CategoryMemory.learn(before, after), true);
+    await app.Tracking.receiveSms(debit(2, "60.00", "Nimai Das Agency", "222222222222", NOW + MINUTE));
+    assert.equal(app.AppState.transactions.find(item => item.amount === 60).category, "Groceries");
+
+    const other = loadApp();
+    const file = JSON.stringify({ transactions: [], learnedCategories: app.CategoryMemory.toJSON() });
+    await other.Backup.restore(other.Backup.parse(file));
+    assert.equal(other.CategoryMemory.recall("expense", "nimai das agency"), "Groceries");
+
+    // A made-up name such as "SBI Payment" stands for many shops, so nothing is learned from it.
+    assert.equal(await app.CategoryMemory.learn({ ...before, merchant: "SBI Payment" }, { ...before, merchant: "SBI Payment", category: "Food" }), false);
+});

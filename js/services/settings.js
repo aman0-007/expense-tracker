@@ -8,6 +8,7 @@ const Settings = {
         if (Object.hasOwn(CURRENCIES, stored.currency)) settings.currency = stored.currency;
         settings.appearance = stored.appearance === "dark" ? "dark" : "light";
         AppState.dismissedMessages = stored.dismissedMessages || [];
+        CategoryMemory.load(stored.learnedCategories);
         this.applyTheme();
         this.applyCurrency();
         return stored;
@@ -79,7 +80,9 @@ const Categories = {
     },
 
     async remove(id) {
+        const category = AppState.categories.find(item => item.id === id);
         await Database.remove("categories", [id]);
+        if (category) await CategoryMemory.forgetCategory(category.name);
         AppState.categories = AppState.categories.filter(category => category.id !== id);
     }
 };

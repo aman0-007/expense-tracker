@@ -8,6 +8,7 @@ const Backup = {
             exportedAt: new Date().toISOString(),
             settings: AppState.settings,
             categories: AppState.categories,
+            learnedCategories: CategoryMemory.toJSON(),
             transactions: AppState.transactions
         }, null, 2);
 
@@ -32,11 +33,12 @@ const Backup = {
             transactions,
             skipped: data.transactions.length - transactions.length,
             settings: data.settings || {},
+            learnedCategories: data.learnedCategories || {},
             categories: (Array.isArray(data.categories) ? data.categories : []).filter(category => category?.name)
         };
     },
 
-    async restore({ transactions, settings, categories }) {
+    async restore({ transactions, settings, learnedCategories, categories }) {
         for (const { name, type } of categories) {
             if (!Categories.exists(name)) {
                 await Categories.add(String(name), ["income", "both"].includes(type) ? type : "expense");
@@ -45,6 +47,8 @@ const Backup = {
         if (Number(settings.budget) > 0) await Settings.setBudget(Number(settings.budget));
         if (Object.hasOwn(CURRENCIES, settings.currency)) await Settings.setCurrency(settings.currency);
         if (["light", "dark"].includes(settings.appearance)) await Settings.setAppearance(settings.appearance);
+        CategoryMemory.load({ ...CategoryMemory.toJSON(), ...learnedCategories });
+        await CategoryMemory.save();
         await Transactions.save(transactions);
     }
 };

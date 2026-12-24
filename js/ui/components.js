@@ -14,18 +14,19 @@ function emptyState(iconName, title, hint) {
 
 /** @param showDate false where the row already sits under a date heading */
 function transactionRow(item, { showDate = true } = {}) {
-    const isIncome = item.type === "income";
-    const meta = [item.category, showDate && formatDate(item.date, "short"), item.time].filter(Boolean).join(" · ");
+    const flow = flowOf(item);
+    const sign = { income: "+", expense: "−", transfer: "" }[flow];
+    const meta = [flow === "transfer" ? "Own transfer" : item.category, showDate && formatDate(item.date, "short"), item.time].filter(Boolean).join(" · ");
     const badge = item.account
         ? `<span class="tx-account-badge">${getBankIcon(item.account)}<span>${escapeHTML(item.account)}</span></span>`
         : "";
     return `
         <button type="button" class="transaction-item" data-transaction-id="${escapeHTML(item.id)}">
-            <span class="transaction-icon">${getCategoryIcon(item.category)}</span>
+            <span class="transaction-icon">${flow === "transfer" ? icon("transfer") : getCategoryIcon(item.category)}</span>
             <span class="transaction-info">
                 <span class="transaction-title-row">
                     <strong class="transaction-merchant">${escapeHTML(item.merchant)}</strong>
-                    <span class="transaction-amount ${item.type}">${isIncome ? "+" : "−"}${formatCurrency(item.amount)}</span>
+                    <span class="transaction-amount ${flow}">${sign}${formatCurrency(item.amount)}</span>
                 </span>
                 <span class="transaction-meta-row">
                     <span class="tx-meta-text">${escapeHTML(meta)}</span>

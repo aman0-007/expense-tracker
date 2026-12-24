@@ -3,7 +3,7 @@
 
 const MessageParser = (() => {
     const NUMBER = String.raw`(\d[\d,]*(?:\.\d{1,2})?)`;
-    const CURRENCY = String.raw`(?:rs\.?|inr|₹)`;
+    const CURRENCY = String.raw`(?:rs[.:]{0,2}|inr:?|₹)`;
 
     // Anything that is not a completed payment.
     const REJECT = [
@@ -66,17 +66,27 @@ const MessageParser = (() => {
 
     const ACCOUNT = /(?:a\/c|\bacc?t?\b|\baccount\b|\bcard\b)\.?\s*(?:(?:no|number)\b\.?|ending\b|with\b|in\b|:|-|\s)*([\dx*.]*\d{3,4})(?!\d)/i;
 
+    const MASKED_NUMBER = /(?<!\w)[x*]{2,}(\d{3,4})(?!\d)/i; // "HDFC Bank XX1234", with no word for account
+
     // Merchant extraction: the name runs until punctuation or one of these words.
     const NAME = String.raw`([a-z0-9][a-z0-9 .&'@_*/-]{1,48}?)`;
     const NAME_END = String.raw`(?=\s+(?:on|ref(?:no)?|txn|utr|rrn|imps|neft|via|using|from|by|for|thru|through|upi|avl|avbl|bal|dated|date|info|is|has|was|successful(?:ly)?|completed|into|in|at|and|val|transaction)\b|\s*[(;,!?:]|\.(?:\s|$)|\s+-|\s*$)`;
     const PAID = String.raw`(?:trf|transfer(?:red)?|sent|paid|debited|payment)`;
     const MERCHANT = {
         any: [
+            String.raw`\bupi\/(?:dr|cr)\/\d{6,}\/${NAME}(?=[/.;]|$)`,
+            String.raw`\bneft\s*cr-[a-z0-9]+-${NAME}${NAME_END}`,
+            String.raw`\b(?:neft|imps|rtgs)-(?:[a-z]*\d[a-z0-9]*-)*${NAME}${NAME_END}`,
+            String.raw`\bach\s*[dc]?\s*-\s*${NAME}(?=-|\.|;|\s*$)`,
             String.raw`\binfo:\s*upi(?:\/[^/\s]+)*\/${NAME}(?=[/.;]|\s|$)`,
             String.raw`\bupi\/(?:p2[am]\/)?\d{6,}\/${NAME}(?=[/.;]|$)`,
             String.raw`\bvpa\s+[\w.-]+@\w+\s*\(${NAME}\)`
         ],
         expense: [
+            // Card messages: "on 15-Dec-26 on SWIGGY", a line of its own after the time, "@UPI_MYNTRA"
+            String.raw`\bon\s+\d{1,2}[-/][a-z0-9]{2,3}[-/]\d{2,4}\s+(?:on|at)\s+${NAME}${NAME_END}`,
+            String.raw`\d:\d{2}(?:\s*ist)?;\s*${NAME}(?=\s*(?:;|$))`,
+            String.raw`\s@\s*(?:upi_)?${NAME}(?=\s+\d|\s*[.;]|\s*$)`,
             String.raw`\bwithdrawn\s+(?:at|from)\s+${NAME}${NAME_END}`,
             String.raw`;\s*${NAME}\s+credited\b`,
             String.raw`\b${PAID}\b(?:\s+(?:of|for|by))?(?:\s*${CURRENCY})?\s*[\d,.]*\s*(?:successfully\s+)?(?:to|for|at|towards)\s+(?:vpa\s+)?${NAME}${NAME_END}`,
@@ -85,6 +95,7 @@ const MessageParser = (() => {
             String.raw`\bfor\s+${NAME}${NAME_END}`
         ],
         income: [
+            String.raw`\bby\s+sender\s+${NAME}${NAME_END}`,
             String.raw`\blinked\s+to\s+mobile\s+[\dx*]+-${NAME}${NAME_END}`,
             String.raw`\b(?:from|by)\s+(?:vpa\s+)?${NAME}${NAME_END}`
         ]
@@ -107,6 +118,14 @@ const MessageParser = (() => {
 
     function clean(text) {
         return text.replace(/\s*[\r\n]+\s*/g, "; ").replace(/[ \t]+/g, " ").trim();
+    }
+
+    /** "We have received Rs 5000 towards your loan": a company confirming what the user paid, not income.
+        The bank's own message about the payment is the one that counts. */
+    function isCompanyReceipt(text) {
+        if (/\b(?:in|into|to)\s+(?:your|ur)\b[^.;]{0,40}?(?:a\/c|\bacc?t?\b|\baccount\b)/i.test(text)) return false;
+        const about = "(?:premium|emi|instal?lments?|policy|loan|folio|sip|subscription|recharge|bill|order|booking|dues)";
+        return new RegExp(`\\b${about}\\b.{0,80}\\breceived\\b|\\breceived\\b.{0,60}\\b(?:towards|for|against)\\b.{0,40}\\b${about}\\b`, "i").test(text);
     }
 
     /** Whichever happens first in the sentence wins: "debited for Rs 240; SWIGGY credited" is an expense. */
@@ -183,7 +202,7 @@ const MessageParser = (() => {
     /** Fields shared by SMS and notifications; null when the text is not a completed payment. */
     function parseText(rawText, receivedAt) {
         const text = clean(rawText);
-        if (REJECT.some(pattern => pattern.test(text))) return null;
+        if (REJECT.some(pattern => pattern.test(text)) || isCompanyReceipt(text)) return null;
         if (FAILED.test(text.replace(DISCLAIMER, "")) && !MONEY_RETURNED.test(text)) return null;
 
         const body = text.replace(DISCLAIMER, "").replace(BALANCE, " ");
@@ -238,13 +257,15 @@ const MessageParser = (() => {
         if (/-P$/i.test(address)) return null; // promotional sender class
         if (/^\+?\d[\d\s-]{9,}$/.test(address)) return null; // a person, not a bank
 
+        if (isFinancialCompany(address, sms.body)) return null;
+
         const receivedAt = new Date(Number(sms.sentAt) || Number(sms.date) || Date.now());
         const parsed = parseText(sms.body, receivedAt);
         if (!parsed) return null;
 
         const bank = findBankBySender(address) || findBankInText(sms.body);
         const bankName = bank?.name || guessBankName(sms.body) || "Bank";
-        const digits = parsed.body.match(ACCOUNT)?.[1].match(/\d{3,4}$/)?.[0];
+        const digits = (parsed.body.match(ACCOUNT) || parsed.body.match(MASKED_NUMBER))?.[1].match(/\d{3,4}$/)?.[0];
         const account = digits ? `${bankName} X${digits}` : bankName === "Bank" ? "Bank Account" : bankName;
 
         const platform = PLATFORMS.find(([pattern]) => pattern.test(`${address} ${parsed.merchant || parsed.body}`));

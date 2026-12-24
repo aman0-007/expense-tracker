@@ -16,6 +16,7 @@ async function startApp() {
         const storedSettings = await Settings.load();
         await Categories.load();
         await Transactions.load();
+        await Transactions.linkTransfers();
         await seedSamplesOnFirstVisit(storedSettings);
     } catch (error) {
         console.error("Start-up failed:", error);

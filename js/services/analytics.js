@@ -30,7 +30,7 @@ const Analytics = {
 
     summarize(timeframe) {
         const period = this.period(timeframe);
-        const transactions = transactionsBetween(period.from, period.to);
+        const transactions = transactionsBetween(period.from, period.to).filter(item => flowOf(item) !== "transfer");
         const days = daysBetween(period.from, period.to) + 1;
         const { budget } = AppState.settings;
         return {

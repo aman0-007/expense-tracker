@@ -140,3 +140,41 @@ test("every bank is found by each of its own sender codes and names", () => {
         }
     }
 });
+
+const MORE_FORMATS = [
+    ["VM-UNIONB", "A/c *1234 Debited for Rs:150.00 on 15-12-2026 14:30:00 by Mob Bk ref no 534912345682 Avl Bal Rs:900.00.If not you, Call 1800222243 -Union Bank of India", { type: "expense", amount: 150, account: "Union Bank X1234" }],
+    ["VM-HDFCBK", "UPDATE: INR 5,000.00 debited from HDFC Bank XX1234 on 15-DEC-26. Info: ACH D- SIP GROWW. Avl bal:INR 10,000.00", { amount: 5000, merchant: "Groww", category: "Investments", account: "HDFC Bank X1234" }],
+    ["VM-HDFCBK", "Rs.500.00 deposited in HDFC Bank A/c XX1234 on 15-DEC-26 for NEFT Cr-SBIN000-RAVI KUMAR", { type: "income", merchant: "Ravi Kumar" }],
+    ["VM-ICICIT", "INR 850.00 spent using ICICI Bank Card XX1234 on 15-Dec-26 on SWIGGY. Avl Limit: INR 50,000.00", { merchant: "Swiggy", category: "Food", account: "ICICI Bank X1234" }],
+    ["VM-ICICIT", "ICICI Bank Account XX123 credited:Rs. 50,000.00 on 15-Dec-26. Info NEFT-ACME CORP. Available Balance is Rs. 60,000.00", { type: "income", amount: 50000, merchant: "Acme Corp" }],
+    ["VM-AXISBK", "Spent INR 320\nAxis Bank Card no. XX1234\n15-12-26 14:30:00 IST\nBLINKIT\nAvl Limit: INR 40000", { amount: 320, merchant: "Blinkit", category: "Groceries" }],
+    ["VM-YESBNK", "INR 640.00 spent on YES BANK Card X1234 @UPI_MYNTRA 15-12-2026 02:30:00 pm. Avl Lmt INR 9,000.00. SMS BLKCC 1234", { merchant: "Myntra", category: "Shopping" }],
+    ["VM-CANBNK", "An amount of INR 1,000.00 has been credited to XXXX1234 on 15/12/2026 towards NEFT by Sender RAVI KUMAR, IFSC SBIN. - Canara Bank", { type: "income", merchant: "Ravi Kumar", account: "Canara Bank X1234" }],
+    ["VM-AUBANK", "Debited INR 90.00 from A/c X1234 on 15-DEC-2026 Ref UPI/DR/534912345687/PHARMEASY. Bal INR 700.00. AU Bank", { merchant: "Pharmeasy", category: "Health" }],
+    ["VM-IOBCHN", "Your a/c no. XXXXX1234 debited for Rs.80.00 on 15-12-26 and credited to a/c no. XX99 (UPI Ref no 534912345685) -IOB", { type: "expense", amount: 80, account: "Indian Overseas Bank X1234" }],
+    ["VM-HDFCBK", "Rs 5000.00 debited from HDFC Bank A/c XX1234 on 15-DEC-26 to SBI Life Insurance", { type: "expense", amount: 5000, category: "Bills", account: "HDFC Bank X1234" }],
+    ["JD-KOTAKB", "Received Rs.900.00 in your Kotak Bank AC X1234 from ravi for bill on 15-12-26.", { type: "income", amount: 900 }]
+];
+for (const [address, body, expected] of MORE_FORMATS) {
+    test(`format: ${body.replace(/\s+/g, " ").slice(0, 70)}`, () => {
+        const result = sms(address, body);
+        assert.ok(result, "should be recognised");
+        for (const [key, value] of Object.entries(expected)) assert.equal(result[key], value, key);
+    });
+}
+
+test("a bank message is never dropped because its sender code looks like a company's", () => {
+    assert.equal(sms("VM-ICICID", "ICICI Bank Acct XX123 debited for Rs 240.00 on 15-Dec-26; UBER INDIA credited.").amount, 240);
+});
+
+test("confirmations from insurers, funds, lenders and shops are not income", () => {
+    for (const [address, body] of [
+        ["VM-ICICIP", "Your premium of Rs 5000 has been received for policy 12345678. ICICI Prudential"],
+        ["VM-SBILIF", "Rs 5000 credited towards your policy 123. SBI Life"],
+        ["VM-HDFCMF", "Your SIP of Rs 2000 in folio 123 has been processed. HDFC Mutual Fund"],
+        ["VM-XXXXXX", "Payment of Rs 2000 received for folio 123/45. Regards, Axis Mutual Fund"],
+        ["VM-BAJAJF", "We have received your payment of Rs 3200 towards EMI of loan 4455. Bajaj Finance"],
+        ["VM-AIRTEL", "Payment of Rs 499 received for your Airtel bill. Thank you."],
+        ["VM-PNBHFL", "Rs 21000 received towards your home loan. PNB Housing"]
+    ]) assert.equal(sms(address, body), null, body);
+});

@@ -50,6 +50,7 @@ const Tracking = (() => {
         const added = [];
 
         for (const { legacySmsIds, ...candidate } of candidates) {
+            candidate.category = CategoryMemory.recall(candidate.type, candidate.merchant) || candidate.category;
             const { action, transaction } = index.resolve({ ...candidate, legacySmsIds });
             if (action === "skip") continue;
             if (action === "merge") {
@@ -63,6 +64,7 @@ const Tracking = (() => {
             }
         }
 
+        for (const item of Transfers.link([...AppState.transactions, ...added])) changed.set(item.id, item);
         if (added.length) await Transactions.removeSamples();
         await Transactions.save([...changed.values()]);
         return added;
@@ -72,7 +74,7 @@ const Tracking = (() => {
         if (!added.length) return;
         const [first] = added;
         showToast(added.length === 1
-            ? `${formatSigned(first.type === "income" ? first.amount : -first.amount)} · ${first.merchant} added`
+            ? `${first.transfer ? `Own transfer of ${formatCurrency(first.amount)}` : `${formatSigned(first.type === "income" ? first.amount : -first.amount)} · ${first.merchant}`} added`
             : `${added.length} new transactions added`);
         Native.haptic();
     }

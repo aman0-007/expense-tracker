@@ -3,7 +3,6 @@
 const Deduplicator = (() => {
     const SAME_MESSAGE_MS = 2 * 60 * 1000; // the live copy and the inbox copy differ by a moment
     const SAME_PAYMENT_MS = 15 * 60 * 1000; // a bank SMS can trail the app's notification
-    const GENERIC_MERCHANT = /^(?:UPI Payment|Online Credit)$|\s(?:Payment|Credit)$/;
 
     const amountKey = item => `${item.type}:${Number(item.amount).toFixed(2)}`;
     const occurredAt = item => Date.parse(item.createdAt) || 0;
@@ -80,7 +79,7 @@ const Deduplicator = (() => {
         if (existing.source === "notification" && candidate.source === "sms") {
             existing.source = "sms";
             existing.account = candidate.account;
-            if (GENERIC_MERCHANT.test(existing.merchant)) {
+            if (CategoryMemory.PLACEHOLDER.test(existing.merchant)) {
                 existing.merchant = candidate.merchant;
                 existing.category = candidate.category;
             }

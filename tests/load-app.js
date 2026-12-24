@@ -21,7 +21,7 @@ export function loadApp() {
     vm.createContext(sandbox);
     vm.runInContext(scripts.map(read).join("\n")
         + "\n;var Router = { refresh() {} }; var showToast = () => {};"
-        + "\nvar app = { AppState, BANKS, Backup, Categories, MessageParser, Deduplicator, Tracking, Transactions, Analytics, Native,"
+        + "\nvar app = { AppState, BANKS, Transfers, CategoryMemory, flowOf, getTotals, Backup, Categories, MessageParser, Deduplicator, Tracking, Transactions, Analytics, Native,"
         + " formatCurrency, formatCompact, formatDateGroup, todayString, toDateString, addDays, categorize, getBankIcon, findBankBySender,"
         + " normalizeTransaction, getCategoryIcon, generateSampleTransactions, Database };", sandbox);
     const { app } = sandbox;
@@ -32,7 +32,8 @@ export function loadApp() {
             items.forEach(item => database.get(store).set(item.id, JSON.parse(JSON.stringify(item))));
         },
         async remove(store, ids) { ids.forEach(id => database.get(store)?.delete(id)); },
-        async clear(store) { database.get(store)?.clear(); }
+        async clear(store) { database.get(store)?.clear(); },
+        async setSetting(id, value) { return this.put("settings", [{ id, value }]); }
     });
     return app;
 }

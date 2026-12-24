@@ -6,7 +6,9 @@ A private expense tracker for Android 11 and newer, which also runs in any moder
 
 - **Automatic tracking (Android).** Bank SMS and alerts from apps such as Google Pay, PhonePe and Paytm become transactions. A payment announced by both the app and the bank is stored once.
 - **Many banks.** Public, private, small finance, payments, foreign, regional and co-operative banks and card issuers are recognised by sender and by name. A bank that is not in the list is still recorded, under the name found in its message.
-- **Only completed payments.** OTPs, reminders, mandates, money requests, failed payments and offers are ignored.
+- **Only completed payments.** OTPs, reminders, mandates, money requests, failed payments, offers and confirmations from insurers, funds and lenders are ignored.
+- **Own transfers.** Money moved between your own accounts is recognised, or can be marked by hand, and is not counted as income or spending.
+- **Learns categories.** Correct a merchant's category once and it is used from then on.
 - **Budget and analytics.** Monthly budget, spending by day, category, weekday and account, and a month-end forecast.
 - **Backup.** Export to and import from a JSON file.
 - **Light and dark themes.**
@@ -54,7 +56,8 @@ css/                 base, components, navigation, pages, responsive
 js/
   core/              formatting, dates, state, IndexedDB, bridge to Android
   data/              banks and payment apps, categories, sample data
-  services/          message parser, categoriser, duplicate detection,
+  services/          message parser, categoriser, category memory,
+                     duplicate detection, own transfers,
                      tracking, transactions, settings, backup, analytics
   ui/                pages, forms, charts and shared components
   app.js             start-up

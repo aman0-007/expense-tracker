@@ -93,7 +93,7 @@ const BANKS = [
     // Longest first so "SBI Card" wins over "SBI".
     pattern: aliases.map(alias => ({
         alias,
-        regex: new RegExp(`(?<![A-Za-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`, alias === alias.toUpperCase() ? "" : "i")
+        regex: new RegExp(`(?<![A-Za-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])(?!\\s+(?:Life|ERGO|Lombard|Prudential|Pru|MetLife|Mutual|MF|AMC|Securities|Direct|Housing|General)\\b)`, alias === alias.toUpperCase() ? "" : "i")
     }))
 }));
 
@@ -140,6 +140,23 @@ function senderCode(address) {
 function findBankBySender(address) {
     const code = senderCode(address);
     return (code && BANKS.find(bank => bank.senders.some(sender => code.includes(sender)))) || null;
+}
+
+// Insurers, fund houses and lenders that share a bank's name. They only confirm payments
+// the bank reports itself, so recording their messages would count the money twice.
+const COMPANY_SENDERS = ["SBILIF", "SBIGEN", "SBIGIC", "SBIMFD", "SBIMF", "SBISEC", "SBICAP", "HDFCLI", "HDFCLF", "HDFCMF", "HDFCSE", "HDFCSC", "HDFCER", "HDFCHL",
+    "ICICIP", "IPRULI", "IPRUMF", "ICICIL", "ILOMBD", "ICICIS", "ICICID", "ICICIH", "KOTAKL", "KMLIFE", "KOTAKG", "IDFCMF", "PNBHFL", "PNBMET", "CANHSB", "BOBFIN", "AXISMF", "UTIMF"];
+const COMPANY_KIND = "(?:Life|General Insurance|Insurance|ERGO|Lombard|Prudential|Pru Life|MetLife|Mutual Fund|MF|AMC|Securities|Direct|Housing|Home (?:Loans|Finance)|Sky)";
+const COMPANY_SIGNATURE = new RegExp(`\\b${COMPANY_KIND}\\b(?: (?:Insurance|Company|Co|Finance|Ltd|Limited)\\b\\.?)*[\\s.]*$`, "i");
+
+const ACCOUNT_MOVEMENT = /\b(?:debited|credited|spent|withdrawn|sent)\b/i;
+const MASKED_ACCOUNT = /(?:a\/c|\bacc?t?\b|\baccount\b|\bcard\b)[^\d;]{0,20}[x*]+\d{3,4}/i;
+
+/** A message about a numbered bank account is a bank message, whatever the sender code looks like or company it mentions. */
+function isFinancialCompany(address, text) {
+    if (ACCOUNT_MOVEMENT.test(text) && MASKED_ACCOUNT.test(text)) return false;
+    if (COMPANY_SENDERS.some(sender => senderCode(address).startsWith(sender))) return true;
+    return COMPANY_SIGNATURE.test(text) && !ACCOUNT_MOVEMENT.test(text);
 }
 
 /** Finds the bank named earliest in the text; on a tie the longest name wins. */

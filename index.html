@@ -34,6 +34,8 @@
     <script defer src="js/services/categorizer.js"></script>
     <script defer src="js/services/message-parser.js"></script>
     <script defer src="js/services/deduplicator.js"></script>
+    <script defer src="js/services/category-memory.js"></script>
+    <script defer src="js/services/transfers.js"></script>
     <script defer src="js/services/transactions.js"></script>
     <script defer src="js/services/settings.js"></script>
     <script defer src="js/services/backup.js"></script>
@@ -65,6 +67,7 @@
     <symbol id="i-card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7v10H7"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H7M7 21l-4-4 4-4M3 17h14"/></symbol>
     <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7L7 17M17 17H7V7"/></symbol>
     <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
@@ -132,6 +135,7 @@
                 <button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">All</button>
                 <button type="button" class="filter-chip" data-filter="expense" aria-pressed="false">Expenses</button>
                 <button type="button" class="filter-chip" data-filter="income" aria-pressed="false">Income</button>
+                <button type="button" class="filter-chip" data-filter="transfer" aria-pressed="false">Transfers</button>
             </div>
             <div class="filter-row">
                 <button type="button" class="filter-chip active" data-date-filter="all" aria-pressed="true">All time</button>
@@ -317,7 +321,7 @@
             </div>
             <input type="file" id="importFile" accept=".json,application/json" hidden>
 
-            <p class="app-version">Expense Tracker 2.1.1<br><span>Your data stays on this device.</span></p>
+            <p class="app-version">Expense Tracker 2.2.0<br><span>Your data stays on this device.</span></p>
         </section>
     </main>
 
@@ -375,6 +379,11 @@
                     <div class="form-field"><label for="dateInput">Date</label><input type="date" id="dateInput"></div>
                     <div class="form-field"><label for="timeInput">Time</label><input type="time" id="timeInput"></div>
                 </div>
+
+                <label class="transfer-option">
+                    <span class="settings-text"><strong>Between my own accounts</strong><span>Not counted as income or spending</span></span>
+                    <span class="switch"><input type="checkbox" id="transferInput"><span class="slider"></span></span>
+                </label>
 
                 <div class="form-field">
                     <label for="noteInput">Note (optional)</label>

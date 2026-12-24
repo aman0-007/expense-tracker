@@ -32,6 +32,8 @@ function normalizeTransaction(raw) {
         updatedAt: text(raw.updatedAt) || new Date().toISOString()
     };
     if (raw.refNo) transaction.refNo = String(raw.refNo);
+    if (typeof raw.transfer === "boolean") transaction.transfer = raw.transfer;
+    if (raw.transfer && raw.transferPair) transaction.transferPair = String(raw.transferPair);
     if (raw.smsId) transaction.smsId = String(raw.smsId);
     if (Array.isArray(raw.messages)) {
         transaction.messages = raw.messages
@@ -50,6 +52,11 @@ const Transactions = {
             await Database.put("transactions", withRawText.map(({ rawNotification, title, packageName, ...rest }) => rest));
         }
         AppState.transactions = sortTransactions(stored.map(normalizeTransaction).filter(Boolean));
+    },
+
+    /** Finds transfers between the user's own accounts among what is already stored. */
+    async linkTransfers() {
+        await this.save(Transfers.link(AppState.transactions));
     },
 
     find(id) {
@@ -106,8 +113,9 @@ function getTotals(transactions) {
     let income = 0;
     let expenses = 0;
     for (const item of transactions) {
-        if (item.type === "income") income += item.amount;
-        else expenses += item.amount;
+        const flow = flowOf(item);
+        if (flow === "income") income += item.amount;
+        else if (flow === "expense") expenses += item.amount;
     }
     return { income, expenses, balance: income - expenses };
 }
@@ -116,7 +124,7 @@ function getTotals(transactions) {
 function groupExpenses(transactions, keyOf) {
     const groups = new Map();
     for (const item of transactions) {
-        if (item.type !== "expense") continue;
+        if (flowOf(item) !== "expense") continue;
         const key = keyOf(item);
         const group = groups.get(key) || { total: 0, count: 0 };
         group.total += item.amount;
@@ -142,7 +150,7 @@ function getFilteredTransactions() {
     const needle = query.toLowerCase();
 
     return AppState.transactions.filter(item =>
-        (type === "all" || item.type === type)
+        (type === "all" || flowOf(item) === type)
         && (period !== "month" || item.date.startsWith(month))
         && (period !== "week" || (item.date >= weekStart && item.date <= addDays(weekStart, 6)))
         && (!needle || `${item.merchant} ${item.category} ${item.account} ${item.note} ${item.amount}`.toLowerCase().includes(needle)));

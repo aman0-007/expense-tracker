@@ -4,12 +4,12 @@ const TransactionDetails = (() => {
     function open(id) {
         current = Transactions.find(id);
         if (!current) return;
-        const isIncome = current.type === "income";
+        const flow = flowOf(current);
 
         setText("detailsMerchant", current.merchant);
-        setText("detailsAmount", `${isIncome ? "+" : "−"}${formatCurrency(current.amount)}`);
-        setText("detailsType", isIncome ? "Income" : "Expense");
-        document.getElementById("detailsHero").dataset.type = current.type;
+        setText("detailsAmount", `${current.type === "income" ? "+" : "−"}${formatCurrency(current.amount)}`);
+        setText("detailsType", { income: "Income", expense: "Expense", transfer: "Own transfer" }[flow]);
+        document.getElementById("detailsHero").dataset.type = flow;
         setText("detailsCategory", current.category);
         setText("detailsDate", formatDate(current.date));
         setText("detailsTime", current.time || "—");

@@ -83,6 +83,7 @@ const TransactionForm = (() => {
         field("date").value = transaction?.date ?? todayString();
         field("time").value = transaction ? transaction.time : toTimeString(new Date());
         field("note").value = transaction?.note ?? "";
+        field("transfer").checked = Boolean(transaction?.transfer);
         selectAccount(field("account").value);
         Modal.open("transactionModal");
     }
@@ -94,7 +95,7 @@ const TransactionForm = (() => {
         if (saving) return; // a double tap must not create two transactions
         saving = true;
         try {
-            await Transactions.save([{
+            const transaction = {
                 source: "manual",
                 createdAt: new Date().toISOString(),
                 ...editing,
@@ -105,9 +106,15 @@ const TransactionForm = (() => {
                 date: field("date").value || todayString(),
                 time: field("time").value,
                 note: field("note").value.trim()
-            }]);
+            };
+            const isTransfer = field("transfer").checked;
+            const changes = isTransfer === Boolean(editing?.transfer) ? [transaction] : Transfers.setByHand(transaction, isTransfer);
+            await Transactions.save(changes);
+            const learned = editing && await CategoryMemory.learn(editing, changes[0]);
             Modal.close("transactionModal");
-            showToast(editing ? "Transaction updated" : "Transaction saved");
+            if (changes.length > 1) showToast(isTransfer ? "Both sides marked as your own transfer" : "Both sides are counted again");
+            else if (learned) showToast(`${transaction.merchant} will be ${category} from now on`);
+            else showToast(editing ? "Transaction updated" : "Transaction saved");
         } catch (error) {
             console.error("Saving failed:", error);
             showToast("Could not save. Please try again.");
