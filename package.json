@@ -1,6 +1,8 @@
 {
   "name": "expense-tracker",
-  "version": "2.4.0",
+  "version": "2.4.1",
+  "description": "A private expense tracker for Android that reads bank SMS",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {

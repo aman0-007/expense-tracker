@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour version of assets/icon.svg. Android shows the middle two thirds, so it is centred on a canvas of 768. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path android:fillColor="#FFFFFF" android:pathData="M150 156L322 118A26 26 0 0 1 354 143V154H150Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M158 172H354A42 42 0 0 1 396 214V236H324A39 39 0 0 0 324 314H396V336A42 42 0 0 1 354 378H158A42 42 0 0 1 116 336V214A42 42 0 0 1 158 172Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M313 275A13 13 0 1 0 339 275A13 13 0 1 0 313 275Z" />
+    </group>
+</vector>

@@ -1,94 +1,129 @@
+<div align="center">
+
+<img src="assets/icon.svg" alt="Expense Tracker icon" width="120" />
+
 # Expense Tracker
 
-A private expense tracker for Android 11 and newer, which also runs in any modern browser. On Android it records payments by reading bank SMS and payment app notifications. Nothing leaves the device: the Android app does not even have permission to use the internet.
+**Your bank SMS, turned into clear spending**
 
-**[Try it and download the APK](https://aman0-007.github.io/expense-tracker/)**
+A private expense tracker for Android. It has no login, no adverts and no internet permission.
 
-## Features
+[![Publish](https://github.com/aman0-007/expense-tracker/actions/workflows/publish.yml/badge.svg)](https://github.com/aman0-007/expense-tracker/actions/workflows/publish.yml)
+[![Android 11+](https://img.shields.io/badge/Android-11%2B-1f6b4c?logo=android&logoColor=white)](https://aman0-007.github.io/expense-tracker/#install)
+[![JavaScript](https://img.shields.io/badge/JavaScript-no_framework-f0b429?logo=javascript&logoColor=white)](js)
+[![Chart.js](https://img.shields.io/badge/Chart.js-4-ff6384?logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5b667a)](LICENSE)
 
-- **Automatic tracking (Android).** Bank SMS and alerts from apps such as Google Pay, PhonePe and Paytm become transactions. A payment announced by both the app and the bank is stored once.
-- **Many banks.** Public, private, small finance, payments, foreign, regional and co-operative banks and card issuers are recognised by sender and by name. A bank that is not in the list is still recorded, under the name found in its message.
-- **Only completed payments.** OTPs, reminders, mandates, money requests, failed payments, offers and confirmations from insurers, funds and lenders are ignored.
-- **Trips.** Start a trip and its spending is added up by itself, with a budget, charts and a comparison of past trips.
-- **Investments.** Payments to brokers, mutual funds and deposits are shown as invested, not spent; add a broker in `js/data/investments.js`.
-- **Own transfers.** Money moved between your own accounts is recognised, or can be marked by hand, and is not counted as income or spending.
-- **Learns categories.** Correct a merchant's category once and it is used from then on.
-- **Budget and analytics.** Monthly budget, spending by day, category, weekday and account, and a month-end forecast.
-- **Backup.** Export to and import from a JSON file.
-- **Light and dark themes.**
+[**Try it and download the APK**](https://aman0-007.github.io/expense-tracker/)
 
-## Privacy
+</div>
 
-- The text of an SMS or notification is read on the device and is not kept in your transactions. Only the amount, merchant, date, account, category and reference number are stored.
-- Payment notifications that arrive while the app is closed wait in the app's private storage until it is next opened, and are then deleted.
-- The app is excluded from cloud backup. A direct transfer to a new phone is allowed.
+![Expense Tracker on two phones, showing the overview and a trip](.github/assets/social-preview.jpg)
 
-## Android permissions
+- **Fills itself in:** bank SMS and alerts from Google Pay, PhonePe and Paytm become transactions, each stored once.
+- **Counts only real spending:** OTPs, reminders and failed payments are skipped. Investments and transfers between your own accounts are kept apart.
+- **Stays on your phone:** the Android app cannot use the internet, so your data has no way out.
+- **Light and dark.**
 
-SMS access and notification access are both optional and can be switched off in Settings.
+## See it in use
 
-When the app is installed from an APK file, newer Android versions may block these permissions. Open the phone's Settings › Apps › Expense Tracker, tap ⋮ and choose **Allow restricted settings**, then turn the switch on again.
+| Send it a bank SMS | Follow a trip |
+|---|---|
+| ![Sending example messages to the app: a payment and an investment are recorded, an OTP is ignored](.github/assets/sms.gif) | ![Opening a trip, scrolling to its chart and switching to the running total](.github/assets/trip.gif) |
+| A payment and an investment are recorded. An OTP is ignored. | A trip adds up its own spending, with a budget and charts. |
 
-## Development
+![Overview, transactions, a trip and analytics, in light and dark](.github/assets/screens.png)
 
-Requires Node.js 22 or newer.
+The pictures use example data.
+
+## What is in it
+
+| Part | What it does |
+|---|---|
+| Overview | What is left this month, the monthly budget, the current trip and recent payments |
+| Transactions | The full history with search and filters. Tap one to change or delete it |
+| Trips | Collects spending by date, suggests tickets and hotels booked earlier, and compares past trips |
+| Analytics | Spending by day, category, account and weekday, a calendar, a month-end forecast and the last six months |
+| Investments | Money sent to brokers, mutual funds and deposits, shown as invested instead of spent |
+| Settings | Currency, theme, your own categories, tracking switches, and backup to a file |
+
+It knows 71 banks and card issuers by name and sender code. A bank that is not in the list is still recorded, under the name found in its message. Correct a shop's category once and it is used from then on.
+
+## Install it
+
+1. Download the APK from [the website](https://aman0-007.github.io/expense-tracker/) and open it. Allow your browser to install apps when Android asks.
+2. Allow SMS access when the app asks, or skip it and add payments by hand. Alerts from payment apps are switched on separately, in Settings.
+3. If Android blocks SMS access, open the phone's Settings › Apps › Expense Tracker, tap ⋮ and choose **Allow restricted settings**, then try again.
+
+To update, install the new APK over the old one. Your data stays.
+
+## Your privacy
+
+- The text of an SMS or alert is read on the phone and is not kept. Only the amount, shop, date, account, category and reference number are stored.
+- Alerts that arrive while the app is closed wait in its private storage until you next open it, and are then deleted.
+- The app is left out of Android's cloud backup. A direct transfer to a new phone is allowed.
+- SMS access and notification access are both optional and can be switched off in Settings.
+
+## Run it
+
+Needs Node.js 22. The Android build also needs JDK 17 and the Android SDK.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm test         # message parsing, duplicate detection, dates, analytics
-npm run build    # website with a live demo, in dist/
-npm run icons    # regenerate the app icons from assets/icon.svg
+npm run dev        # http://localhost:3000
 ```
 
-To build the Android app you need JDK 17 and the Android SDK:
+| Command | What it does |
+|---|---|
+| `npm test` | Checks message reading, duplicates, trips, dates and totals |
+| `npm run build` | Writes the website, with the app as a live demo, to `dist/` |
+| `npm run icons` | Writes the PNG icons from `assets/icon.svg` |
+| `cd android && ./gradlew assembleDebug` | Builds an APK for testing. The web app is packed in by itself |
 
-```bash
-cd android
-./gradlew assembleDebug
-```
+## Publish it
 
-The build packs the web app into the APK by itself.
+`.github/workflows/publish.yml` runs on every push to `main`. It tests the code, builds the signed APK, and publishes the website with that APK. If a test fails, the last good version stays online. A tag such as `v2.4.1` also creates a GitHub release.
 
-## Publishing
-
-Every push to `main` runs the tests, builds the signed APK and publishes the website with that APK (`.github/workflows/publish.yml`). A tag such as `v2.4.0` also creates a GitHub release. It needs a one-time set-up in the repository settings:
+A copy of this repository needs this once, under Settings:
 
 1. **Pages › Source:** choose *GitHub Actions*.
-2. **Secrets and variables › Actions:** add `ANDROID_KEYSTORE_BASE64` (the keystore file as base64, key alias `expense-tracker`) and `ANDROID_KEYSTORE_PASSWORD`.
+2. **Secrets and variables › Actions:** add the repository secrets `ANDROID_KEYSTORE_BASE64` (the keystore file as base64, with key alias `expense-tracker`) and `ANDROID_KEYSTORE_PASSWORD`.
 
-Keep the keystore safe: Android only accepts an update signed with the same key. Raise `versionCode` and `versionName` in `android/app/build.gradle`, and `version` in `package.json`, for each new version.
+Keep the keystore safe, because Android only accepts an update signed with the same key. For each new version, raise `versionCode` and `versionName` in `android/app/build.gradle`, `version` in `package.json`, and the number at the bottom of Settings in `index.html`.
 
-## Structure
+## Where things are
 
-The web app uses plain scripts, loaded in the order given in `index.html`, because the Android app opens it straight from a file.
+The app uses plain scripts, loaded in the order given in `index.html`, because Android opens it straight from a file.
 
 ```
-index.html
-css/                 base, components, navigation, pages, responsive
-js/
-  core/              formatting, dates, state, IndexedDB, bridge to Android
-  data/              banks and payment apps, categories, sample data
-  services/          message parser, categoriser, category memory,
-                     duplicate detection, own transfers, trips,
-                     tracking, transactions, settings, backup, analytics
-  ui/                pages, forms, charts and shared components
-  app.js             start-up
-website/             the download page and its live demo
-scripts/             website build, app icons
-tests/               run against the same scripts the app loads
-android/app/src/main/java/com/expensetracker/app/
-  MainActivity         hosts the page
-  WebBridge            everything the page can ask of Android
-  SmsInboxReader, SmsReceiver
-  NotificationListener, PendingNotifications
-  TrackingConfig, MessageFilter
+.github/             The publish workflow, issue forms and README pictures
+index.html, css/     The app's page and styles
+js/core/             Formatting, dates, state, the database and the bridge to Android
+js/data/             Banks, payment apps, brokers, categories and sample data
+js/services/         Reading messages, categories, duplicates, transfers, trips, analytics and backup
+js/ui/               Pages, forms, charts and shared components
+tests/               Run against the same scripts the app loads
+website/             The download page and its live demo
+scripts/             Builds the website and the icons
+android/             The Android app: shows the page, and reads SMS and alerts
 ```
 
-### Adding a bank
+## Common changes
 
-Add a row to `js/data/banks.js` with its name, the sender codes used in its SMS (the `HDFCBK` in `VM-HDFCBK`) and other names it goes by. Put its logo in `assets/banks/` and name the file at the end of the row; without one the app shows its initials. Payment apps are in the same file, listed by package name. If a message is not understood, add it to `tests/message-parser.test.js` first.
+- **Add a bank:** add a row to `js/data/banks.js` with its name, the sender codes in its SMS (the `HDFCBK` in `VM-HDFCBK`) and its other names. Put its logo in `assets/banks/` and name the file at the end of the row. Without a logo the app shows initials.
+- **Add a payment app:** add it to `PAYMENT_APPS` in the same file, by package name.
+- **Add a broker or investment app:** add a row to `js/data/investments.js`.
+- **Support a new message format:** add the message to `tests/message-parser.test.js` first, then change `js/services/message-parser.js`.
+- **Change which shops belong to a category:** `js/services/categorizer.js`.
+- **Change colours:** `css/base.css` holds every colour, once for the light theme and once for the dark one.
+- **Change the icon:** edit `assets/icon.svg`, run `npm run icons`, and make the same change in `android/app/src/main/res/drawable/ic_launcher_foreground.xml` and `ic_launcher_monochrome.xml`.
 
-## License
+## Problems and missed messages
 
-MIT. Chart.js (MIT) and the Inter font (SIL Open Font License) are included. Bank logos are trademarks of their owners; see `assets/banks/README.md` for sources.
+Please [open an issue](https://github.com/aman0-007/expense-tracker/issues/new/choose). Issues are public, so change names, account numbers and amounts before you paste a message.
+
+## Licence
+
+[MIT](LICENSE) © 2026 aman0-007.
+
+This does not cover work that belongs to others. Chart.js (MIT) and the Inter font (SIL Open Font License) are included. Bank and app logos are trademarks of their owners and are used only to identify accounts; [their sources are listed here](assets/banks/README.md).

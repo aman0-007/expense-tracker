@@ -1,0 +1,21 @@
+name: Problem or idea
+description: Something does not work, or could work better
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, or what would you like?
+      description: For a problem, list the steps that lead to it. Hide private figures in screenshots, because this page is public.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown at the bottom of Settings
+      placeholder: 2.4.1
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 15
